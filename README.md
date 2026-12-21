@@ -16,8 +16,8 @@ the data right every time, and without stopping the game for longer than a CD re
 | Cart | Game-side file access | Bulk (card -> cart memory) | Into the CPU's RAM | Status |
 |---|---|---|---|---|
 | **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
-| Mega EverDrive X7 | not published | - | - | probe to write |
-| Mega EverDrive X5 | not published | - | - | probe to write |
+| Mega EverDrive X7 | the SD card by SPI at `0xA130E2-E6` (public notes, [xseries/](xseries/README.md)); no MCU file system | - | - | probe to write |
+| Mega EverDrive X5 | presumably as the X7 | - | - | probe to write |
 | third-party carts | most expose none | - | - | probe each one |
 
 1x CD-ROM: 150 KB/s. Every Pro figure above was read off the console's screen; none is an estimate.
