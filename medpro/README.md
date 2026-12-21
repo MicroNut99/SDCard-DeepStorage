@@ -77,6 +77,26 @@ path, and the card works as on the stock core (section 2). Two things a core des
   synchronised one, 0 of 161, alone and with a CPU reading the cart without a pause, and with four SD copies during
   drawing - 54,000 reads done again in a run, all safely.
 
+## 4b. MD+ and the card: one or the other (console, 21 Dec 2026)
+
+**A game cannot have MD+ and the card's file commands at the same time.** Found while moving a 32X game's WADs to the
+card with MD+ for its music (a 32X SSF ROM, 32X attached; four console runs and two probes):
+
+| Test | Result on the console |
+|---|---|
+| The ROM started with a `.cue` of its name beside it (MD+ on) | the FIFO's commands are **never read**: FIFOSTAT `0x8000` right after a command (the MCU's side not empty), no answer to four statuses over 12 s; the same ROM with no `.cue`: answers at once |
+| MD+ / MegaSD commands with MD+ on (0x10, 0x16, 0x17-0x3B, 0x27, 0x82, 0x87; no arguments) | only 0x10 (the ID, "MEGA..." in the buffer), 0x16 (status, 0) and 0x27 (the `.cue`'s track count) answer; every other one "done" with the answer and the buffer unchanged: **no file commands through MD+** |
+| Started with no `.cue`, the game sets the features byte's MD+ bit itself (`CMD_MEM_WR`, 1 byte to FCI `0x018000FA`; `CMD_CD_MOUNT` of a `.cue` first, status 0) | the bit takes (the 8 config bytes read back `05 66 02 01 00 00 B2 A6`) and MD+'s registers appear (`0x03F7F6` = "RA"), but **the MCU never runs a command** (0x1000 times out, the next ones find it busy); the FIFO keeps answering; with the bit cleared, MD+ is gone and the FIFO answers |
+
+Why, from krikzz's RTL (`mapper/lib_base/mdp.sv`, `everdrive.sv`): `fea_mdp` (features bit 1) takes the MCU out of its
+master mode (`mcu_mode`), and the MCU's firmware (encrypted in the `.efu`: `iocore.dat`) serves MD+ instead of the FIFO -
+only when it started the game that way itself. So: a game on the card has its music some other way (FM, PCM from the
+card through the console, a Sega CD's CD audio). One more finding on the way: **the ROM header matters** - a 32X SSF
+ROM declaring save RAM (`RA`, `0x200001-0x23FFFF`) with the I/O field `J6CM` got no answer from the MCU; with `J6` and
+no save RAM entry (as this folder's probe) it did. Which of the two did it was not split.
+
+The probe for the second and third rows: [probe/](probe) with command 0x12 / 0x13 added - not in this repository yet.
+
 ## 5. The probe
 
 `probe/`: one 32X ROM from the EverDrive menu (32X attached, no CD), with `EDSDDATA.BIN` (2 MB of a known pattern, no

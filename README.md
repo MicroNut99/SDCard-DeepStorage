@@ -52,6 +52,14 @@ the card, `ARES_EDIO_SD=<folder>`) and, on its `dvfx` branch, the bulk copy with
 CPU's cart read during a copy reading `0xD0D0` as on the console. Its MCU timer steps a millisecond a read, so speeds
 measured there mean nothing. A green emulator run is never a console pass.
 
+## Known limits
+
+- **Mega EverDrive PRO: MD+ and the card exclude each other** (console, 21 Dec 2026): with MD+ on (a `.cue` beside the
+  ROM) the MCU leaves the card's commands unread, MD+ has no file commands, and a game cannot turn MD+ on later.
+  A game reading the card needs its music from elsewhere. [medpro/README.md](medpro/README.md) section 4b.
+- The ROM header: a 32X SSF ROM declaring save RAM with I/O `J6CM` got no answer from the MCU; `J6` and no save RAM
+  did (section 4b).
+
 ## Not known yet
 
 - Writing to the card (`CMD_F_FWR` / `CMD_F_FWR_MEM`): saves larger than the Pro's save bank.
