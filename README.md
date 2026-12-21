@@ -1,0 +1,65 @@
+# SDCard-DeepStorage
+
+**A flash cart's SD card as a game's deep storage**: keep the game's data in files on the card and fetch it while the
+game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
+
+**Proven on the console: the Mega EverDrive PRO only.** The X series (X5, X7) and third-party carts are next; until
+their probe has run on a console, nothing here applies to them.
+
+## The bar
+
+A cart counts as deep storage when a game can read a file from its card **faster than a 1x CD-ROM (150 KB/s)**, with
+the data right every time, and without stopping the game for longer than a CD read would.
+
+## The carts
+
+| Cart | Game-side file access | Bulk (card -> cart memory) | Into the CPU's RAM | Status |
+|---|---|---|---|---|
+| **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
+| Mega EverDrive X7 | not published | - | - | probe to write |
+| Mega EverDrive X5 | not published | - | - | probe to write |
+| third-party carts | most expose none | - | - | probe each one |
+
+1x CD-ROM: 150 KB/s. Every Pro figure above was read off the console's screen; none is an estimate.
+
+## What the Pro gives a game
+
+- **Between stages:** a 1.5 MB stage in ~0.3 s, all 14 MB of the cart's memory in ~2.8 s.
+- **During play:** a 32 KB bulk copy costs ~7 ms (about 1 ms a command plus the bytes); the FIFO streams ~2.6 KB a
+  frame at 60 fps with the cart free for the CPUs.
+- **Under a game's own FPGA core:** the MCU answers and the bulk copy runs at the same speed and lands right in every
+  block (DevilutionCD32X's renderer core, five console runs, 21 Dec 2026) - so a game can have its own mapper or
+  accelerator and still use the card.
+
+The rules that come with it are in [medpro/README.md](medpro/README.md): the MCU's registers need RV = 1 on a 32X, the
+CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and so on.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
+| [`medpro/probe/`](medpro/probe) | the console probe (a 32X ROM from the EverDrive menu, no Sega CD): registers, MCU, file, bulk speed and check, FIFO speed and check, the CPUs during a copy |
+
+The plan for every new cart: a probe first (does anything answer from the game side; can a file be opened and read;
+how fast in each mode; is the data right; what may the CPUs do meanwhile), run on a console, its photographs read
+into a table here; a driver only after that.
+
+## In an emulator
+
+[ares_android](https://github.com/MicroNut99/ares_android) models the Pro's MCU: the FIFO file commands (a folder as
+the card, `ARES_EDIO_SD=<folder>`) and, on its `dvfx` branch, the bulk copy with SYSSTAT's strobe and busy bit and a
+CPU's cart read during a copy reading `0xD0D0` as on the console. Its MCU timer steps a millisecond a read, so speeds
+measured there mean nothing. A green emulator run is never a console pass.
+
+## Not known yet
+
+- Writing to the card (`CMD_F_FWR` / `CMD_F_FWR_MEM`): saves larger than the Pro's save bank.
+- One console, one SD card, one EverDrive firmware so far (the one that does not answer `CMD_ROM_PATH`, 0x31).
+- A core that shares the PSRAM between the MCU and the CPUs (krikzz's MegaColor player does): copies while the CPUs
+  keep reading the cart.
+
+## Licence
+
+MIT. The protocol is krikzz's (github.com/krikzz/mega-ed-pub, MIT). The probe's start-up code is Chilly Willy's
+Sega CD / 32X support code (MIT, Joseph Fenton). No game data, ROMs, BIOS or SD-card images are in this repository.

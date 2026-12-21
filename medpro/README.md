@@ -1,0 +1,83 @@
+# Mega EverDrive PRO: the SD card from a game
+
+Proven on the console (Genesis + 32X + Mega EverDrive PRO, no Sega CD), 16 Dec 2026 on krikzz's stock core and
+21 Dec 2026 under a game's own FPGA core.
+
+## 1. How a program reaches the card
+
+The card belongs to the EverDrive's ARM MCU. The 68000 talks to it through krikzz's registers at `0xA130D0`
+(`mega-ed-pub/edio/everdrive.c`):
+
+| Register | Address | What |
+|---|---|---|
+| FIFODATA | `0xA130D1` (byte) | command and data bytes, both ways |
+| FIFOSTAT | `0xA130D2` | bit 15 = nothing for the CPU to read; bits 10-0 the bytes waiting |
+| SYSSTAT | `0xA130D4` | `0x55Ax`: bit 3 a strobe that toggles at each read, bit 1 the MCU busy |
+| TIMER | `0xA130D6` | milliseconds |
+
+A command is `'+'`, `'+' ^ 0xFF`, `cmd`, `cmd ^ 0xFF`, its arguments big-endian, then `CMD_STATUS` (0x10) for the result
+(`0xA5` then the result byte). The ones used here:
+
+| Command | Bytes after it | What |
+|---|---|---|
+| 0x10 STATUS | - | `0xA5`, the **previous** command's result |
+| 0xC0 DISK_INIT, 0xC5 DIR_LD | path | mount, list (DIR_LD "/" = 0: the card is mounted) |
+| 0xC9 FOPN | mode, path (u16 length + bytes) | open (mode 1 = read) |
+| 0xCF FPTR | u32 offset | seek |
+| 0xD0 FINFO | path | size and name |
+| **0xCA FRD** | u32 length (<= 512) | a result byte, then the bytes through FIFODATA |
+| **0xCB FRD_MEM** | u32 cart address, u32 length | **the MCU copies the file into the cart's PSRAM**; the 68000 writes SYSSTAT = 2 and a 0 byte, then waits (in work RAM) for SYSSTAT `55A8` then `55A0` with bit 1 clear (krikzz's `ed_halt_app`) |
+| 0xCE FCLOSE | - | close |
+| 0x31 ROM_PATH | - | **no reply** on the firmware measured: keep the files in a fixed folder |
+
+The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 banks a chip, two chips).
+`probe/src-md/edio.c` is a working client: krikzz's protocol with a time limit on every wait.
+
+## 2. Measured on the console
+
+| | Stock core, 16 Dec 2026 (the probe, 4 runs) | A game's own core, 21 Dec 2026 (DVTEST 1-5) |
+|---|---|---|
+| Registers, RV = 1 | answer: SYSSTAT `55A0` / `55A8` alternating, FIFOSTAT `C000`, TIMER exact | the same |
+| Registers, RV = 0 | **do not answer** (open bus, the timer still) | - |
+| MCU | `CMD_STATUS` = `A5xx`; the card mounted | **answers** (`A505`, `DIR 0000`) |
+| Bulk, card -> PSRAM | **2 MB in 404 ms, ~5,000 KB/s**; 32 KB in 7 ms, 128 KB in 26 ms | **7 MB in 1,400-1,414 ms, 5,067-5,074 KB/s**; 512 KB in 101 ms |
+| Bulk data | right for the 68000 and both SH2s | **right in every 64 KB block**, five runs; right in all 16 copies made while the core was working |
+| FIFO, card -> 68000 RAM | **157 KB/s** (256 KB in 1,626 ms) | **156-157 KB/s**, right |
+| SH2 cart reads during a bulk copy | **all wrong** (`D0D0`), even with RV = 0; the copy not harmed | - |
+
+## 3. The rules for a game
+
+1. MCU code (every register access) runs from 68000 work RAM, RV = 1, interrupts off. Clear RV with
+   `move.b #0,0xA15107`, never gcc's `clr.b` (the 68000's clr reads before it writes).
+2. While RV = 1, both SH2s keep off the cart (their reads are garbage). SH2 code for those moments in SDRAM, interrupts
+   masked or their handlers in SDRAM.
+3. **While a bulk copy runs, both SH2s keep off the cart too**, whatever RV is.
+4. The MCU is there when a status's high byte is `A5`; its low byte is the result of the **previous** command (at the
+   start, one the EverDrive's menu sent).
+5. A fixed folder for the files; don't rely on `CMD_ROM_PATH`.
+6. Never wait for ever: the MCU can be absent (another cart, an emulator).
+
+## 4. A game's own FPGA core
+
+A core built from krikzz's tree (`mega-ed-pub`, his `hub.sv` with the mapper swapped) keeps `base_io` and the MCU's
+path, and the card works as on the stock core (section 2). Two things a core designer must know:
+
+- **The MCU's copy takes the PSRAM ahead of any mapper.** krikzz's `mem_ctrl` (`lib_base/var.sv`) gives a chip to
+  `dma.sv` whenever `pi.map.ce_rom0` / `ce_rom1` is up; a core reading the PSRAM in that time gets whatever the MCU
+  is doing. A core that reads the PSRAM itself should treat `mai.pi.map.ce_rom0 | mai.pi.map.ce_rom1` as it treats the
+  console's own cycles - and do the read again if it came in.
+- **The console's own PSRAM cycles** come in at any moment: a core must give the chips up at once and do its read again.
+  A core whose own reads overlap with the console's often (a CPU reading the cart all the time) has to get this exactly
+  right; the console showed the difference between "right" and "almost right" plainly (21 Dec 2026, under work).
+
+## 5. The probe
+
+`probe/`: one 32X ROM from the EverDrive menu (32X attached, no CD), with `EDSDDATA.BIN` (2 MB of a known pattern, no
+game data) beside it or in `/EDSD/`. It runs: the registers at RV 0 and 1; the MCU and the card; the file; the bulk
+copy of 2 MB into banks 4-7, checked by the 68000 and both SH2s; the FIFO, 256 KB, checked; the bulk copy with the cart
+lent to the slave SH2 between waits; the copy with the 68000 polling at RV 0; one copy of 32 KB and one of 128 KB.
+Every step is drawn before it runs; it ends on DONE.
+
+```
+bash medpro/probe/build.sh          # -> medpro/probe/out/EDSD.32X + EDSDDATA.BIN (needs sh-elf and m68k-elf gcc)
+```

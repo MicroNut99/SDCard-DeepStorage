@@ -1,0 +1,9 @@
+medpro/probe/out/
+medpro/probe/build/
+*.o
+*.elf
+*.bin
+*.BIN
+*.32x
+*.32X
+*.map
