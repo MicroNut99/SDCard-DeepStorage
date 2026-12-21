@@ -28,7 +28,7 @@ the data right every time, and without stopping the game for longer than a CD re
 - **During play:** a 32 KB bulk copy costs ~7 ms (about 1 ms a command plus the bytes); the FIFO streams ~2.6 KB a
   frame at 60 fps with the cart free for the CPUs.
 - **Under a game's own FPGA core:** the MCU answers and the bulk copy runs at the same speed and lands right in every
-  block (DevilutionCD32X's renderer core, five console runs, 21 Dec 2026) - so a game can have its own mapper or
+  block (a Diablo port's renderer core, five console runs, 21 Dec 2026) - so a game can have its own mapper or
   accelerator and still use the card.
 
 The rules that come with it are in [medpro/README.md](medpro/README.md): the MCU's registers need RV = 1 on a 32X, the
