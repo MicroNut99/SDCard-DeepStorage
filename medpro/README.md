@@ -68,7 +68,14 @@ path, and the card works as on the stock core (section 2). Two things a core des
   console's own cycles - and do the read again if it came in.
 - **The console's own PSRAM cycles** come in at any moment: a core must give the chips up at once and do its read again.
   A core whose own reads overlap with the console's often (a CPU reading the cart all the time) has to get this exactly
-  right; the console showed the difference between "right" and "almost right" plainly (21 Dec 2026, under work).
+  right. **Take the decision "again or done" from synchronised signals only**: the console's and the MCU's strobes are
+  asynchronous; a check that reads them raw in several flip-flops at once can split near a clock edge (some take
+  "again", some "done"), handing the core a wrong word now and then, or ending a read with nothing handed over - the
+  core then waits for ever. Hold any access with a flag set by the strobe itself (asynchronous set), clear it at the
+  edge an attempt starts, read it through two flip-flops, and decide a clock or two after the data is taken. On the
+  console (21 Dec 2026): with the raw check, 8-125 of 161 pictures wrong and a renderer that stopped; with the
+  synchronised one, 0 of 161, alone and with a CPU reading the cart without a pause, and with four SD copies during
+  drawing - 54,000 reads done again in a run, all safely.
 
 ## 5. The probe
 
