@@ -16,7 +16,7 @@ the data right every time, and without stopping the game for longer than a CD re
 | Cart | Game-side file access | Bulk (card -> cart memory) | Into the CPU's RAM | Status |
 |---|---|---|---|---|
 | **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
-| Mega EverDrive X7 | the SD card by SPI at `0xA130E2-E6` (public notes, [xseries/](xseries/README.md)); no MCU file system | - | - | mapper probe run on the console (22 Dec 2026, [xseries/x7probe/](xseries/x7probe/README.md)): 4 MB, write bit, X bit all right; the bank-31 save area lost at a power-off. SD card probe to write |
+| **Mega EverDrive X7** | yes: the card itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself | **202 KB/s** (16-bit auto-read), 103 KB/s a byte at a time | **proven on the console**, 22 Dec 2026: [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | Mega EverDrive X5 | presumably as the X7 | - | - | probe to write |
 | third-party carts | most expose none | - | - | probe each one |
 

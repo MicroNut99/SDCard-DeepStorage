@@ -56,3 +56,14 @@ found (2,097,152 bytes), no DOOM32XSD folder on that card; **512 KB read a byte 
 - with the 68000 checking each word as it read, which was about half of the time. The 16-bit pass was still running
 when the video ended (33 s into it). Run 5D06 times the reads with only a sum made on the way (the sum against the
 pattern's; a wrong one: the slow check, to say where), the fast loop a word from the port straight into RAM.
+
+**5D06 on the console (22 Dec 2026, the owner's video): the X7's SD card read by a 32X game, measured.**
+
+| Read | Size | Time | Speed | Data |
+|---|---|---|---|---|
+| a byte at a time (write 0xFF, read) | 512 KB | 4,953 ms | **103 KB/s** | right (sum) |
+| 16-bit auto-read mode, a word from the port into RAM | 2,048 KB | 10,124 ms | **202 KB/s** | right (sum) |
+
+Through FAT32 (16 KB clusters, CMD18 a cluster, CMD12 and its busy time after each), the 68000's C loop at -O1, RV = 1,
+both SH2s waiting. Above the bar (150 KB/s) in the 16-bit mode; krikzz's auto-read mode works as his sample has it.
+One X7, one SDHC card. Not measured: the folder by its long name and DOOM_II.WAD (no DOOM32XSD folder on that card).
