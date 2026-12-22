@@ -6,8 +6,9 @@
  *                window 1 moved to bank 7
  *   3 WRITE      bank 6 written by the 68000 with W off (C000) and with W on (E000): the cart's PSRAM as a game
  *                writes data into its own ROM space; checked by the 68000 and both SH2s
- *   4 SAVE RAM   the upper 256 KB of bank 31, odd bytes (where the game saves): a mark and a run count at offset 0xF800,
- *                W off and W on.  Run twice (and once after the power was off): the count must go up
+ *   4 SAVE RAM   the upper 256 KB of bank 31, odd bytes: a mark and a run count at offsets 0 (where the game saves),
+ *                0x3FFA (the end of the declared 32 KB) and 0xF800 (outside it), W off and W on.  Run, reset, run,
+ *                power off, run: the counts must go up
  *   5 NO X       CTRL0 = 0x8000 (X off): do the SH2s still read the cart?  Last: it may stop the console
  * Every step is drawn before it runs; the photograph of the last screen says where a stop happened.
  * The frame (the screen, the 68000's command loop, the SH2s' rules) is the PRO probe's, ../../medpro/probe.
@@ -213,7 +214,6 @@ static void line_check(const char *what, int bad)
     }
 }
 
-#define SOFF 0xF800u           /* the probe's bytes in the SRAM: far above a game's save at offset 0 */
 
 int main(void)
 {
@@ -271,39 +271,41 @@ int main(void)
         line_check("  W ON (E000):", check_window(6, s2));
     }
 
-    /* 4: the battery SRAM (a game's saves), its odd bytes from offset SOFF */
+    /* 4: the battery SRAM (a game's saves), its odd bytes at three offsets: 0 (where the game saves), 0x3FFA (the
+     * end of the 32 KB the header declares: 16 KB of odd bytes) and 0xF800 (outside it).  V2 (22 Dec 2026): after a
+     * power-off, V1's mark at 0xF800 read B6 C3 EA B2 72 E2 - not kept */
     put(row, C_CYAN, "4 SAVE RAM..."); show();
     {
-        md(0x0A00, SOFF, 0, 0);
-        uint8_t b[6]; for (int i = 0; i < 6; i++) b[i] = (uint8_t)COMM_W(4 + 2 * i);
-        const int marked = b[0] == 'X' && b[1] == '7';
-        const uint32_t runs = marked ? ((uint32_t)b[2] << 8 | b[3]) : 0;
-        Ln l; z_(&l); s_(&l, "4 SRAM ");
-        for (int i = 0; i < 6; i++) { h_(&l, b[i], 2); s_(&l, " "); }
-        if (marked) { s_(&l, "RUNS "); d_(&l, runs); }
-        else s_(&l, "NO MARK");
-        put(row++, marked ? C_GREEN : C_YELLOW, l.b);
-
-        md(0x0B00, SOFF + 5, 0, (uint16_t)(b[5] ^ 0xFF));   /* without W */
-        const uint8_t nw = (uint8_t)COMM_W(2);
-        z_(&l); s_(&l, "  W OFF: ");
-        s_(&l, nw == b[5] ? "PROTECTED" : (nw == (uint8_t)(b[5] ^ 0xFF) ? "WRITTEN" : "OTHER "));
-        if (nw != b[5] && nw != (uint8_t)(b[5] ^ 0xFF)) h_(&l, nw, 2);
-        put(row++, C_GREY, l.b);
-
-        const uint32_t n = runs + 1;
-        const uint8_t want[5] = { 'X', '7', (uint8_t)(n >> 8), (uint8_t)n, (uint8_t)(b[5] + 1) };
-        int okw = 1;
-        for (int i = 0; i < 5; i++)
+        static const uint16_t offs[3] = { 0x0000, 0x3FFA, 0xF800 };
+        for (int k = 0; k < 3; k++)
         {
-            md(0x0B01, (uint16_t)(SOFF + (i < 4 ? i : 5)), 0, want[i]);
-            if ((uint8_t)COMM_W(2) != want[i]) okw = 0;
+            const uint16_t o = offs[k];
+            md(0x0A00, o, 0, 0);
+            uint8_t b[6]; for (int i = 0; i < 6; i++) b[i] = (uint8_t)COMM_W(4 + 2 * i);
+            const int marked = b[0] == 'X' && b[1] == '7';
+            const uint32_t runs = marked ? ((uint32_t)b[2] << 8 | b[3]) : 0;
+            if (k == 0)
+            {
+                md(0x0B00, (uint16_t)(o + 5), 0, (uint16_t)(b[5] ^ 0xFF));   /* without W */
+                const uint8_t nw = (uint8_t)COMM_W(2);
+                if (nw != b[5]) put(row + 3, C_RED, "  W OFF: NOT PROTECTED");
+            }
+            const uint32_t n = runs + 1;
+            const uint8_t want[5] = { 'X', '7', (uint8_t)(n >> 8), (uint8_t)n, (uint8_t)(b[5] + 1) };
+            int okw = 1;
+            for (int i = 0; i < 5; i++)
+            {
+                md(0x0B01, (uint16_t)(o + (i < 4 ? i : 5)), 0, want[i]);
+                if ((uint8_t)COMM_W(2) != want[i]) okw = 0;
+            }
+            Ln l; z_(&l); s_(&l, k ? "  @" : "4 @"); h_(&l, o, 4); s_(&l, " ");
+            for (int i = 0; i < 4; i++) { h_(&l, b[i], 2); s_(&l, " "); }
+            if (marked) { s_(&l, "RUNS "); d_(&l, runs); } else s_(&l, "NO MARK");
+            s_(&l, okw ? " -> " : " WRITE WRONG "); d_(&l, n);
+            put(row++, !okw ? C_RED : marked ? C_GREEN : C_YELLOW, l.b);
         }
-        md(0x0A00, SOFF, 0, 0);
-        for (int i = 0; i < 4; i++) if ((uint8_t)COMM_W(4 + 2 * i) != want[i]) okw = 0;
-        z_(&l); s_(&l, "  W ON: "); s_(&l, okw ? "WRITTEN, READ BACK RIGHT - RUN " : "WRONG - RUN ");
-        d_(&l, n);
-        put(row++, okw ? C_GREEN : C_RED, l.b);
+        if (!L[row][0]) put(row, C_GREY, "  W OFF: PROTECTED");
+        row++;
     }
     md(0x0601, 1, 0, 0);
     md(0x0600, 0xC000, 0, 0);

@@ -19,9 +19,8 @@ on, start it once more, photograph. Test 4's run count must read 1, 2, 3.
 | `WINDOW 1 = BANK 7: RIGHT` | CTRL1 moves window 1 |
 | `3 W OFF (C000): PROTECTED / WRITTEN` | the 68000 wrote bank 6 with W off: is the PSRAM write-protected? |
 | `W ON (E000): RIGHT` | the same with W on, inside the 68000's command only; checked by the 68000 and both SH2s |
-| `4 SRAM xx xx xx xx xx xx RUNS n` / `NO MARK` | six bytes of the battery SRAM (bank 31's upper 256 KB, odd bytes, offset 0xF800). `NO MARK` on the first run |
-| `W OFF: PROTECTED / WRITTEN` | a store without W |
-| `W ON: WRITTEN, READ BACK RIGHT - RUN n` | the mark and the count written with W, read back |
+| `4 @oooo xx xx xx xx RUNS n -> n+1` / `NO MARK` (three lines) | the battery SRAM (bank 31's upper 256 KB, odd bytes) at offsets 0, 0x3FFA, 0xF800: what was there, and the count written with W and read back. `NO MARK` on the first run |
+| `W OFF: PROTECTED` | a store without W changed nothing |
 | `5 NO X: BANK 1 RIGHT` / `X AGAIN` | CTRL0 = 0x8000 (X off): do the SH2s still read the cart? Last, as it may stop the console |
 
 A red line at the bottom, `68000 NO ANSWER, CMD xxxx`, means the 68000 stopped in that command.
@@ -45,4 +44,10 @@ Every test green, DONE reached:
 
 The second run (the owner's next video, 22 Dec 2026): every test green again; test 4 read `58 37 00 01 FF 00`
 ("X7", count 1, and the first run's test byte `FF` -> `00`): **the SRAM kept the first run's bytes**, and this run
-wrote RUN 2. Still to see: the count after the power was off (3).
+wrote RUN 2.
+
+The third run, after the power was off: every test green, but test 4 read `B6 C3 EA B2 72 E2`, NO MARK - **the bytes at
+offset 0xF800 were not kept through the power-off.** 0xF800 is outside the 32 KB the header declares (32 KB of odd
+bytes from 0x200001 is 16 KB: offsets 0-0x3FFF), so it says nothing yet about the declared area, where a game saves.
+Run 7A08 (X7PROBE2.32X) marks three offsets - 0 (where a game saves), 0x3FFA (the end of the declared area), 0xF800
+(outside) - each line `@offset bytes RUNS n -> n+1`.
