@@ -8,3 +8,4 @@ medpro/probe/build/
 *.32X
 *.map
 xseries/x7probe/out/
+xseries/x7sd/out/
