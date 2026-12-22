@@ -1,7 +1,6 @@
-# Mega EverDrive X series (X3, X5, X7): what is known before a probe
+# Mega EverDrive X series (X3, X5, X7): the sources, and what the X7 probe measured
 
-**Nothing here is measured yet.** The X7 probe is written (`x7probe/`, 22 Dec 2026): on the console every mapper test passed; the bank-31 save area does not survive a power-off - x7probe/README.md. This page collects what public sources say, so the X7 / X5 probe can be written
-against it; every line is to be confirmed or corrected on a console.
+**Measured (X7 only, 22 Dec 2026, `x7probe/`):** on the console every mapper test passed; the bank-31 save area does not survive a power-off - x7probe/README.md. Everything else below is what public sources say, still to be confirmed or corrected on a console.
 
 ## What the sources say
 
