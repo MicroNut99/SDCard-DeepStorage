@@ -249,9 +249,10 @@ int main(void)
     const uint32_t dsize = COMM_L(8), wsize = COMM_L(12);
     {
         Ln l; z_(&l); s_(&l, "2 SECTOR 0 "); h_(&l, sig, 4); s_(&l, " CLUSTER "); d_(&l, (spc & 0xFF) * 512 / 1024); s_(&l, " KB");
+        s_(&l, " DIR SECTORS "); d_(&l, (uint16_t)COMM_W(10));
         put(row++, sig == 0xAA55 ? C_GREEN : C_RED, l.b);
         if (found & 0xFF00) { z_(&l); s_(&l, "  READ ERROR "); h_(&l, found, 4); put(row++, C_RED, l.b); }
-        z_(&l); s_(&l, "  X7SDDATA.BIN "); if (found & 1) { d_(&l, dsize); s_(&l, " BYTES"); } else s_(&l, "NOT IN THE ROOT");
+        z_(&l); s_(&l, "  X7SDDATA.BIN "); if (found & 1) { d_(&l, dsize); s_(&l, " BYTES"); } else s_(&l, "NOT FOUND");
         put(row++, (found & 1) ? C_GREEN : C_YELLOW, l.b);
         z_(&l); s_(&l, "  /DOOM32XSD/ "); s_(&l, (spc & 0x100) ? "FOUND" : "NOT FOUND");
         if (spc & 0x100) { s_(&l, (found & 2) ? ", DIR.BIN" : ", NO DIR.BIN"); s_(&l, (found & 4) ? ", DOOM_II.WAD" : ", NO DOOM_II"); }

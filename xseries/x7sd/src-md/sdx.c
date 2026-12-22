@@ -113,13 +113,24 @@ static uint8_t rd_block(uint8_t *d, int fast)
     }
     return 0;
 }
-static void rd_close(void) { cmd(12, 0, 0x61); spi(0xFF); cs(0); spi(0xFF); }
+/* CMD12, then the card's busy time (it holds its output low) before anything else */
+static void rd_close(void)
+{
+    uint16_t i;
+    cmd(12, 0, 0x61);
+    for (i = 0; i < 0xFFFF && spi(0xFF) != 0xFF; i++)
+        ;
+    cs(0); spi(0xFF);
+}
 
+/* one sector with CMD17 (no stop command, no busy time after) */
 static uint8_t read1(uint32_t lba)
 {
-    uint8_t r = rd_open(lba);
-    if (!r) r = rd_block(sec, 0);
-    rd_close();
+    uint8_t r;
+    if (!sdhc) lba <<= 9;
+    if (cmd(17, lba, 0xFF) != 0) { cs(0); spi(0xFF); return 0xD7; }
+    r = rd_block(sec, 0);
+    cs(0); spi(0xFF);
     return r;
 }
 
@@ -134,14 +145,20 @@ static uint32_t fat_next(uint32_t c)
 
 static int name_is(const uint8_t *e, const char *n11) { int i; for (i = 0; i < 11; i++) if (e[i] != (uint8_t)n11[i]) return 0; return 1; }
 
-/* folder at cluster c: the short names asked for (cluster, size), and a long name "DOOM32XSD" (its cluster) */
+/* folder at cluster c (at most 64 of its clusters): the short names asked for (cluster, size); returns the cluster of
+   the folder with the long name "DOOM32XSD"; the clusters of the other folders into dirs[] (for X7SDDATA.BIN, which may
+   be beside the ROM rather than in the root) */
+static uint32_t dirs[16];
+static uint8_t ndirs;
+static uint16_t scanned;
 static uint32_t scan_dir(uint32_t c, int top)
 {
     uint32_t sub = 0;
-    int k, i, lfn_hit = 0;
-    while (c >= 2 && c < 0x0FFFFFF8) {
+    int k, i, lfn_hit = 0, nclu = 0;
+    while (c >= 2 && c < 0x0FFFFFF8 && nclu++ < 64) {
         for (k = 0; k < (1 << spc_shift); k++) {
-            if (read1(clu_lba(c) + k)) return sub;
+            if (scanned >= 400 || read1(clu_lba(c) + k)) return sub;     /* (at most 400 sectors in all) */
+            scanned++;
             for (i = 0; i < 512; i += 32) {
                 const uint8_t *e = &sec[i];
                 if (e[0] == 0) return sub;
@@ -154,10 +171,11 @@ static uint32_t scan_dir(uint32_t c, int top)
                 }
                 {
                     uint32_t cl = (uint32_t)le16(e + 20) << 16 | le16(e + 26);
-                    if (top && lfn_hit && (e[11] & 0x10)) sub = cl;
-                    if (top && name_is(e, "X7SDDATABIN")) { f_clu[0] = cl; f_size[0] = le32(e + 28); }
-                    if (!top && name_is(e, "DIR     BIN")) { f_clu[1] = cl; f_size[1] = le32(e + 28); }
-                    if (!top && name_is(e, "DOOM_II WAD")) { f_clu[2] = cl; f_size[2] = le32(e + 28); }
+                    if (top == 1 && lfn_hit && (e[11] & 0x10)) sub = cl;
+                    else if (top == 1 && (e[11] & 0x10) && e[0] != '.' && ndirs < 16) dirs[ndirs++] = cl;
+                    if (name_is(e, "X7SDDATABIN") && !f_clu[0]) { f_clu[0] = cl; f_size[0] = le32(e + 28); }
+                    if (top == 0 && name_is(e, "DIR     BIN")) { f_clu[1] = cl; f_size[1] = le32(e + 28); }
+                    if (top == 0 && name_is(e, "DOOM_II WAD")) { f_clu[2] = cl; f_size[2] = le32(e + 28); }
                 }
                 lfn_hit = 0;
             }
@@ -187,9 +205,15 @@ static void sd_mount(void)
     fat_lba = part + le16(&sec[0x0E]);
     { uint32_t fs = le32(&sec[0x24]); uint8_t nf = sec[0x10]; data_lba = fat_lba; while (nf--) data_lba += fs; }
     root_clu = le32(&sec[0x2C]);
-    sub = scan_dir(root_clu, 1);
-    if (sub) scan_dir(sub, 0);
-    COMMW(6) = (uint16_t)(sec[0x0D] | (sub ? 0x100 : 0));
+    {
+        uint8_t spcb = sec[0x0D];
+        ndirs = 0; scanned = 0;
+        sub = scan_dir(root_clu, 1);
+        if (sub) scan_dir(sub, 0);
+        for (i = 0; i < ndirs && !f_clu[0]; i++) scan_dir(dirs[i], 2);
+        COMMW(6) = (uint16_t)(spcb | (sub ? 0x100 : 0));
+        COMMW(10) = scanned;
+    }
     COMML(8) = f_size[0];
     COMML(12) = f_size[2];
     COMMW(2) = (uint16_t)(f_clu[0] ? 1 : 0) | (uint16_t)(f_size[1] ? 2 : 0) | (uint16_t)(f_clu[2] ? 4 : 0);

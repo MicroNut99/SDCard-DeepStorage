@@ -22,3 +22,11 @@ started from the X7's menu with the 32X attached, no disc. One photograph of DON
 
 The bar (this repository's README): 150 KB/s with the data right. In ares (the PRO model, no X series SD port) the
 probe answers no card and reaches DONE: a missing card never hangs it.
+
+## On the console
+
+Run 5D01 (22 Dec 2026, the owner's video): **the card answers the game** - CMD0 `01`, CMD8 `01 01AA`, ACMD41 ready after
+70 tries, OCR `C0FF` (SDHC), status `400D`. Then it stayed on "2 FAT32...": its sector reads used CMD18 + CMD12
+without waiting out the card's busy time after the stop, and its folder scan had no limit. Run 5D02: sectors with
+CMD17, the busy time waited after every CMD12, at most 400 folder sectors; X7SDDATA.BIN looked for in the root and in
+every top-level folder (it was beside the ROM).
