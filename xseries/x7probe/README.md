@@ -30,3 +30,17 @@ A red line at the bottom, `68000 NO ANSWER, CMD xxxx`, means the 68000 stopped i
 
 ares models the PRO, not the X series: all lines green there (22 Dec 2026). With W left on between commands, ares
 stopped the master SH2 at its next read of its own code, so the probe turns W on only inside one 68000 command.
+
+## On the console: X7, run 7A07 (22 Dec 2026, the owner's video, first run)
+
+Every test green, DONE reached:
+- 1: RV = 1: `E4 400D 400D`, `E6 0001`, CTRL0 / CTRL1 / CTRL7 read back `0000`. RV = 0: `3439 3639 3B39 3A39 3C39 13FC`,
+  not the cart's registers (with RV = 0 the 68000 sees the 32X's view of the cart there). So the X7's I/O block
+  answers with RV = 1 only; its status `0x40xx` (an SDHC card) as the sources say; the mapper registers read as 0.
+- 2: the 4 MB right for the 68000 and both SH2s with CTRL0 = 0xC000; CTRL1 moves window 1.
+- 3: the PSRAM is write-protected with W off; with W on (inside one 68000 command) the bank is written and read right
+  by all three CPUs.
+- 4: the SRAM read `FF` x 6 (empty), protected without W, written and read back with W: run 1.
+- 5: CTRL0 without X: the SH2s still read the cart right.
+
+Still to see: the run count after a reset (2) and after the power was off (3).

@@ -1,6 +1,6 @@
 # Mega EverDrive X series (X3, X5, X7): what is known before a probe
 
-**Nothing here is measured yet.** The X7 probe is written (`x7probe/`, 22 Dec 2026; not yet run on a console). This page collects what public sources say, so the X7 / X5 probe can be written
+**Nothing here is measured yet.** The X7 probe is written (`x7probe/`, 22 Dec 2026): its first console run passed every test - x7probe/README.md. This page collects what public sources say, so the X7 / X5 probe can be written
 against it; every line is to be confirmed or corrected on a console.
 
 ## What the sources say
