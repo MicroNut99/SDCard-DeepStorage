@@ -242,6 +242,19 @@ int main(void)
         put(row++, C_GREY, l.b);
     }
 
+    /* 2a: sector 0 alone (5D03: 5D02 stayed on "2 FAT32..." on the console) */
+    put(row, C_CYAN, "2 SECTOR 0..."); show();
+    md(0x0E01, 0, 0, 0);
+    {
+        const uint16_t r = (uint16_t)COMM_W(2), tok = (uint16_t)COMM_W(4), sg = (uint16_t)COMM_W(6);
+        const uint16_t b01 = (uint16_t)COMM_W(8), ty = (uint16_t)COMM_W(10);
+        const uint32_t part = COMM_L(12);
+        Ln l; z_(&l); s_(&l, "2 SEC0 ERR "); h_(&l, r >> 8, 2); s_(&l, " R1 "); h_(&l, r & 0xFF, 2); s_(&l, " TOK ");
+        h_(&l, tok >> 8, 2); s_(&l, " SIG "); h_(&l, sg, 4);
+        put(row++, (r >> 8) ? C_RED : C_GREEN, l.b);
+        z_(&l); s_(&l, "  "); h_(&l, b01, 4); s_(&l, " TYPE "); h_(&l, ty >> 8, 2); s_(&l, " PART "); h_(&l, part, 8);
+        put(row++, C_GREY, l.b);
+    }
     /* 2: FAT32 and the files */
     put(row, C_CYAN, "2 FAT32..."); show();
     md(0x0E00, 0, 0, 0);

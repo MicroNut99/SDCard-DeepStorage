@@ -30,3 +30,8 @@ Run 5D01 (22 Dec 2026, the owner's video): **the card answers the game** - CMD0 
 without waiting out the card's busy time after the stop, and its folder scan had no limit. Run 5D02: sectors with
 CMD17, the busy time waited after every CMD12, at most 400 folder sectors; X7SDDATA.BIN looked for in the root and in
 every top-level folder (it was beside the ROM).
+
+Run 5D03 (the owner's videos, 94 s): sector 0 read right (R1 `00`, token `FE`, `AA55`, a FAT32 partition, type `0B`);
+then the 68000 hung in the FAT32 step. The cause: the two file names it compares (`.rodata.str1.1`) stayed in the cart
+(the Makefile renamed only `.text` and `.rodata` into `.data`), and with RV = 1 the cart is not at 0x880000. Run 5D04:
+`.rodata.str1.1` into `.data` too.

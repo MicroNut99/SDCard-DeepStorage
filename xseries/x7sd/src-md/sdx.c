@@ -33,6 +33,7 @@ typedef volatile uint16_t vu16;
 static uint16_t cfg = 1;
 static uint8_t sec[512];
 static uint8_t sdhc;
+static uint8_t last_tok, last_r1;
 /* the volume */
 static uint32_t fat_lba, data_lba, root_clu;
 static uint8_t spc_shift;
@@ -99,8 +100,10 @@ static uint8_t rd_open(uint32_t lba)
 static uint8_t rd_block(uint8_t *d, int fast)
 {
     uint16_t i;
-    for (i = 0; i < 0xFFFF; i++) if (spi(0xFF) == 0xFE) break;
-    if (i == 0xFFFF) return 0xD2;
+    uint8_t t = 0xFF;
+    for (i = 0; i < 8192; i++) if ((t = spi(0xFF)) == 0xFE) break;
+    last_tok = t;
+    if (i == 8192) return 0xD2;
     if (fast) {
         uint16_t *w = (uint16_t *)d;
         cfg |= 6; CFG = cfg;
@@ -128,7 +131,7 @@ static uint8_t read1(uint32_t lba)
 {
     uint8_t r;
     if (!sdhc) lba <<= 9;
-    if (cmd(17, lba, 0xFF) != 0) { cs(0); spi(0xFF); return 0xD7; }
+    if ((last_r1 = cmd(17, lba, 0xFF)) != 0) { cs(0); spi(0xFF); return 0xD7; }
     r = rd_block(sec, 0);
     cs(0); spi(0xFF);
     return r;
@@ -260,7 +263,18 @@ void sdx_dispatch(uint16_t c)
     __asm__ volatile("move.w #0x2700,%%sr\n\tmove.b #1,0xA15107" : : : "memory", "cc");
     switch (c >> 8) {
     case 0x0D: sd_init(); break;
-    case 0x0E: sd_mount(); break;
+    case 0x0E:
+        if (c & 1) {                                          /* 0x0E01: sector 0 alone - the R1, the token, bytes */
+            uint8_t r = read1(0);
+            COMMW(2) = (uint16_t)(r << 8 | last_r1);
+            COMMW(4) = (uint16_t)(last_tok << 8);
+            COMMW(6) = le16(&sec[510]);
+            COMMW(8) = (uint16_t)(sec[0] << 8 | sec[1]);
+            COMMW(10) = (uint16_t)(sec[0x1C2] << 8 | sec[0x52]);
+            COMML(12) = le32(&sec[0x1C6]);
+        } else
+            sd_mount();
+        break;
     case 0x0F: sd_read_file(0, c & 1, 1, 0x200000UL); break;
     case 0x10: sd_read_file(2, 1, 0, 0x2000000UL); break;
     }

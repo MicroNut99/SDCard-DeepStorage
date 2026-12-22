@@ -22,7 +22,7 @@ m68k.elf: $(OBJS)
 	@! $(PREFIX)nm $@ | grep -q ' U ' || { $(PREFIX)nm $@ | grep ' U '; echo "*** undefined symbols"; exit 1; }
 
 sdx_ram.o: sdx.o
-	$(OBJC) --rename-section .text=.data --rename-section .rodata=.data $< $@
+	$(OBJC) --rename-section .text=.data --rename-section .rodata=.data --rename-section .rodata.str1.1=.data $< $@
 
 %.o: %.c
 	$(CC) $(CCFLAGS) $< -o $@
