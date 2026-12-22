@@ -51,3 +51,13 @@ offset 0xF800 were not kept through the power-off.** 0xF800 is outside the 32 KB
 bytes from 0x200001 is 16 KB: offsets 0-0x3FFF), so it says nothing yet about the declared area, where a game saves.
 Run 7A08 (X7PROBE2.32X) marks three offsets - 0 (where a game saves), 0x3FFA (the end of the declared area), 0xF800
 (outside) - each line `@offset bytes RUNS n -> n+1`.
+
+Run 7A08 (22 Dec 2026, the owner's videos): first run every test green, all three offsets `FF FF FF FF`, NO MARK,
+written and read back (`-> 1`). Then the power off and on, the probe started again from the menu: every test green,
+but **all three offsets lost their marks** - `@0000 59 77 F1 17`, `@3FFA FC 11 9B B2`, `@F800 46 C3 4B B1`, NO MARK.
+
+**Result: on the X7, with this header (`SEGA SSF`, 4 MB, `RA` 0x200001-0x207FFF), the odd bytes of bank 31's upper
+256 KB keep their contents through a reset but not through a power-off** - not even inside the declared 32 KB. After the
+power-off they read as uninitialised memory (neither `FF` nor the run's bytes), so the menu did not load a save file
+into them either. A 32X game on the X7 cannot keep its save there; the Sega CD's backup RAM (where there is a Sega CD)
+or the X7's standard save RAM (not probed here) are the places left. Measured on one X7 with one SD card.
