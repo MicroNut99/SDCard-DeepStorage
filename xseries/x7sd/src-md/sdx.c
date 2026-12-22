@@ -20,8 +20,8 @@
  *   0x0E01 SEC0   sector 0 alone: the read's error, R1, token, signature, partition
  *   0x0E00 MOUNT  the FAT32 volume; X7SDDATA.BIN (in the root or a top-level folder), the folder DOOM32XSD and in it
  *                 DIR.BIN and DOOM_II.WAD
- *   0x0F0m READ   X7SDDATA.BIN, m = 0: its first 512 KB a byte at a time, 1: all of it (2 MB) in the 16-bit auto-read
- *                 mode; every word checked against its pattern; the time in frames
+ *   0x0F0m READ   X7SDDATA.BIN, m bit 0 = 0: its first 512 KB a byte at a time, 1: all of it (2 MB) in the 16-bit
+ *                 auto-read mode; m bit 1 = 0: timed, the sum of its words; 1: every word against its pattern
  *   0x1000 READW  DOOM_II.WAD whole in the 16-bit mode: the time and the sum of its words
  */
 #include <stdint.h>
@@ -48,7 +48,7 @@ typedef volatile uint16_t vu16;
 #endif
 
 static uint16_t cfg = 1;
-static uint8_t sec[512];
+static uint8_t sec[512] __attribute__((aligned(2)));
 static uint8_t sdhc;
 static uint8_t last_tok, last_r1;
 /* the volume */
@@ -115,22 +115,38 @@ static void sd_init(void)
 
 /* the data token, then 512 bytes into d: a byte at a time, or in the 16-bit auto-read mode (krikzz's diskReadFast:
    one read to start it, then 256 words; the CRC is taken by the mode itself) */
+static uint32_t blk_sum;                 /* the sum of the block's 256 big-endian words, made while reading */
 static uint8_t rd_block(uint8_t *d, int fast)
 {
     uint16_t i;
     uint8_t t = 0xFF;
+    uint32_t sum = 0;
     for (i = 0; i < 8192; i++) if ((t = spi(0xFF)) == 0xFE) break;
     last_tok = t;
     if (i == 8192) return 0xD2;
     if (fast) {
         cfg |= 6; CFG_W(cfg);
         (void)SPI_R();
-        for (i = 0; i < 256; i++) { uint16_t w = SPI_R(); *d++ = (uint8_t)(w >> 8); *d++ = (uint8_t)w; }
+#ifdef HOSTTEST
+        for (i = 0; i < 256; i++) { uint16_t w = SPI_R(); *d++ = (uint8_t)(w >> 8); *d++ = (uint8_t)w; sum += w; }
+#else
+        {   /* the loop a game would use: a word from the port into RAM (sec is at an even address) */
+            uint16_t *p = (uint16_t *)d;
+            for (i = 256; i; i--) { uint16_t w = SPI_R(); *p++ = w; sum += w; }
+        }
+#endif
         cfg &= (uint16_t)~6; CFG_W(cfg);
     } else {
-        for (i = 0; i < 512; i++) *d++ = spi(0xFF);
+        for (i = 256; i; i--) {
+            uint8_t hi, lo;
+            SPI_W(0xFF); hi = (uint8_t)SPI_R();
+            SPI_W(0xFF); lo = (uint8_t)SPI_R();
+            *d++ = hi; *d++ = lo;
+            sum += (uint16_t)(hi << 8 | lo);
+        }
         spi(0xFF); spi(0xFF);                                 /* CRC */
     }
+    blk_sum = sum;
     return 0;
 }
 
@@ -257,8 +273,10 @@ static void sd_mount(void)
     COMML(12, f_size[2]);
 }
 
-/* file f (at most max bytes of it), following its clusters; check: against the pattern.  COMM2 = error << 8 | 1 when
-   all was read, COMM4 = frames, COMM6 = the first wrong sector, COMM8 = bytes, COMM12 = wrong words or the sum */
+/* file f (at most max bytes of it), following its clusters.  check 0: timed - only the sum of its words, made while
+   reading (whole sectors; the last one of an odd-sized file word by word); check 1: every word against the pattern.
+   COMM2 = error << 8 | 1 when all was read, COMM4 = frames, COMM6 = the first wrong sector, COMM8 = bytes,
+   COMM12 = the sum (check 0) or the wrong words (check 1) */
 static void sd_read_file(int f, int fast, int check, uint32_t max)
 {
     uint32_t c = f_clu[f], done = 0, bad = 0, firstbad = 0, sum = 0, len = f_size[f], idx = 0;
@@ -272,7 +290,8 @@ static void sd_read_file(int f, int fast, int check, uint32_t max)
             uint16_t i;
             r = rd_block(sec, fast);
             if (r) break;
-            for (i = 0; i < 512 && done + i < len; i += 2, idx++) {
+            if (!check && done + 512 <= len) sum += blk_sum;
+            else for (i = 0; i < 512 && done + i < len; i += 2, idx++) {
                 uint16_t w = (uint16_t)(sec[i] << 8);
                 if (done + i + 1 < len) w |= sec[i + 1];      /* (an odd length: nothing past the file's end) */
                 sum += w;
@@ -312,8 +331,8 @@ void sdx_dispatch(uint16_t c)
         COMML(12, le32(&sec[0x1C6]));
     }
     else if ((c >> 8) == 0x0E) sd_mount();
-    else if (c == 0x0F00) sd_read_file(0, 0, 1, 0x80000UL);
-    else if ((c >> 8) == 0x0F) sd_read_file(0, 1, 1, 0x200000UL);
+    else if ((c >> 8) == 0x0F)                  /* bit 0: the 16-bit mode; bit 1: the slow check of every word */
+        sd_read_file(0, c & 1, (c >> 1) & 1, (c & 1) ? 0x200000UL : 0x80000UL);
     else if ((c >> 8) == 0x10) sd_read_file(2, 1, 0, 0x2000000UL);
 #ifndef HOSTTEST
     __asm__ volatile("move.b #0,0xA15107" : : : "memory", "cc");

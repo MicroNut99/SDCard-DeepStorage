@@ -276,30 +276,43 @@ int main(void)
         show();
     }
 
-    /* 3: X7SDDATA.BIN read and checked, a byte at a time and in the 16-bit mode */
+    /* 3: X7SDDATA.BIN read, timed with only a sum made on the way (5D05 on the console: 43 KB/s with every word
+       checked by the 68000 while it read - half of that time was the check); the sum against the pattern's, worked
+       out here.  A wrong sum: the file again, slowly, every word checked - where it goes wrong */
     if (found & 1) {
         for (int m = 0; m < 2; m++) {
-            put(row, C_CYAN, m ? "3 READ 16-BIT MODE..." : "3 READ BYTE MODE..."); show();
+            const uint32_t words = m ? 0x100000u : 0x40000u;
+            uint32_t want = 0;
+            for (uint32_t i = 0; i < words; i++) want += (uint16_t)((i & 0xFFFF) ^ (uint16_t)((i >> 16) * 0x1F3Du) ^ 0xA5C3);
+            put(row, C_CYAN, m ? "3 READ 16-BIT MODE (10-30 S)..." : "3 READ BYTE MODE..."); show();
             md((uint16_t)(0x0F00 | m), 0, 0, 0);
-            const uint16_t st = (uint16_t)COMM_W(2), fr = (uint16_t)COMM_W(4), fb = (uint16_t)COMM_W(6);
-            const uint32_t n = COMM_L(8), bad = COMM_L(12);
+            const uint16_t st = (uint16_t)COMM_W(2), fr = (uint16_t)COMM_W(4);
+            const uint32_t n = COMM_L(8), sum = COMM_L(12);
             const uint32_t ms = (uint32_t)fr * (ntsc ? 1668u : 2000u) / 100u;
+            const int ok = !(st >> 8) && (st & 1) && sum == want;
             Ln l; z_(&l); s_(&l, m ? "  16-BIT " : "3 BYTES  "); d_(&l, n / 1024); s_(&l, " KB "); d_(&l, ms); s_(&l, " MS = ");
             d_(&l, ms ? (n / 1024) * 1000u / ms : 0); s_(&l, " KB/S");
             put(row++, (st >> 8) ? C_RED : C_GREEN, l.b);
             z_(&l); s_(&l, "    DATA ");
             if (st >> 8) { s_(&l, "READ ERROR "); h_(&l, st >> 8, 2); }
             else if (!(st & 1)) s_(&l, "NOT ALL READ");
-            else if (bad) { d_(&l, bad); s_(&l, " WORDS WRONG FROM SECTOR "); d_(&l, fb); }
-            else s_(&l, "RIGHT");
-            put(row++, (bad || (st >> 8) || !(st & 1)) ? C_RED : C_GREEN, l.b);
+            else if (ok) s_(&l, "RIGHT (SUM)");
+            else { s_(&l, "SUM "); h_(&l, sum, 8); s_(&l, " WANT "); h_(&l, want, 8); }
+            put(row++, ok ? C_GREEN : C_RED, l.b);
             show();
+            if (!ok && !(st >> 8)) {
+                put(row, C_CYAN, "  CHECKING EVERY WORD (UP TO 60 S)..."); show();
+                md((uint16_t)(0x0F02 | m), 0, 0, 0);
+                z_(&l); s_(&l, "    "); d_(&l, COMM_L(12)); s_(&l, " WORDS WRONG FROM SECTOR "); d_(&l, (uint16_t)COMM_W(6));
+                put(row++, C_RED, l.b);
+                show();
+            }
         }
     }
 
     /* 4: DOOM_II.WAD from /DOOM32XSD/ in the 16-bit mode: the time and its words' sum (the PC's in the README) */
     if (found & 4) {
-        put(row, C_CYAN, "4 DOOM_II.WAD..."); show();
+        put(row, C_CYAN, "4 DOOM_II.WAD (10-30 S)..."); show();
         md(0x1000, 0, 0, 0);
         const uint16_t st = (uint16_t)COMM_W(2), fr = (uint16_t)COMM_W(4);
         const uint32_t n = COMM_L(8), sum = COMM_L(12);

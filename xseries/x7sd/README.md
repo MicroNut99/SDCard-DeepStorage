@@ -50,3 +50,9 @@ fault: the sum took a byte past the end of an odd-length file. What a PC cannot 
 auto-read mode (krikzz's sample is all that is known of it) - test 3's second line is its first trial.
 
 Also: the byte-mode read is the first 512 KB only; the folder scan has a budget per folder.
+
+**5D05 on the console (22 Dec 2026, the owner's video, 53 s):** the FAT32 volume read (16 KB clusters), X7SDDATA.BIN
+found (2,097,152 bytes), no DOOM32XSD folder on that card; **512 KB read a byte at a time: every word right, 43 KB/s**
+- with the 68000 checking each word as it read, which was about half of the time. The 16-bit pass was still running
+when the video ended (33 s into it). Run 5D06 times the reads with only a sum made on the way (the sum against the
+pattern's; a wrong one: the slow check, to say where), the fast loop a word from the port straight into RAM.

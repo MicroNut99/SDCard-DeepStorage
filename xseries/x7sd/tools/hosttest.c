@@ -19,7 +19,6 @@ static int stream = 0;          /* 0 none, 1 one block, 2 blocks until CMD12 */
 static uint32_t lba; static int bpos = -3; static uint8_t blk[512];
 static int busy = 0;
 static uint16_t comm[8];
-static unsigned vc = 0;
 static unsigned long clocks = 0;
 
 static void rq(const uint8_t *b, int n) { resp[0] = 0xFF; memcpy(resp + 1, b, n); rn = n + 1; rp = 0; }
@@ -82,10 +81,9 @@ int main(int argc, char **argv)
     printf("SEC0  err/r1 %04X tok %04X sig %04X type/fat %04X part %08X\n", comm[1], comm[2], comm[3], comm[5], cl(12));
     sdx_dispatch(0x0E00);
     printf("MOUNT err %02X found %X sig %04X spc %d data %u wad %u\n", comm[1] >> 8, comm[1] & 15, comm[2], comm[3], cl(8), cl(12));
-    sdx_dispatch(0x0F00);
-    printf("BYTES st %04X frames %d firstbad %d bytes %u bad %u\n", comm[1], comm[2], comm[3], cl(8), cl(12));
-    sdx_dispatch(0x0F01);
-    printf("16BIT st %04X frames %d firstbad %d bytes %u bad %u\n", comm[1], comm[2], comm[3], cl(8), cl(12));
+    { static const int m[4] = {0, 1, 2, 3}; int k;
+      for (k = 0; k < 4; k++) { sdx_dispatch((uint16_t)(0x0F00 | m[k]));
+        printf("READ%d st %04X frames %d firstbad %d bytes %u %s %08X\n", m[k], comm[1], comm[2], comm[3], cl(8), (m[k] & 2) ? "bad" : "sum", cl(12)); } }
     sdx_dispatch(0x1000);
     printf("WAD   st %04X frames %d bytes %u sum %08X\n", comm[1], comm[2], cl(8), cl(12));
     printf("pretend card: %d errors\n", errors);
