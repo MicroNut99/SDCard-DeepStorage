@@ -43,4 +43,6 @@ Every test green, DONE reached:
 - 4: the SRAM read `FF` x 6 (empty), protected without W, written and read back with W: run 1.
 - 5: CTRL0 without X: the SH2s still read the cart right.
 
-Still to see: the run count after a reset (2) and after the power was off (3).
+The second run (the owner's next video, 22 Dec 2026): every test green again; test 4 read `58 37 00 01 FF 00`
+("X7", count 1, and the first run's test byte `FF` -> `00`): **the SRAM kept the first run's bytes**, and this run
+wrote RUN 2. Still to see: the count after the power was off (3).
