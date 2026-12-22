@@ -35,3 +35,18 @@ Run 5D03 (the owner's videos, 94 s): sector 0 read right (R1 `00`, token `FE`, `
 then the 68000 hung in the FAT32 step. The cause: the two file names it compares (`.rodata.str1.1`) stayed in the cart
 (the Makefile renamed only `.text` and `.rodata` into `.data`), and with RV = 1 the cart is not at 0x880000. Run 5D04:
 `.rodata.str1.1` into `.data` too.
+
+Run 5D05 (5D04 was not run): the analysis done again. With RV = 1 a 68000 read of the cart's 0x880000 never ends, so
+one string constant left in the cart stops the probe for good - which is what 5D01-5D03 did at their first file-name
+compare. `sdx.c` now has no string literal at all (the names are bytes in `.data`), the Makefile stops the build if
+any section of it would stay in the cart, and the linked program was checked: every symbol of it in work RAM, its
+only absolute addresses the hardware registers.
+
+**Run on a PC first** (`tools/hosttest.c`): the same `sdx.c` against a pretend SPI card over real FAT32 images made
+with mkfs.vfat (an MBR with the partition at sector 2 as the owner's card has it; clusters of 512 bytes, 4 KB and
+32 KB; the files in pieces; the folder by its long name; X7SDDATA.BIN in a sub-folder): the volume and all four names
+found, both read modes right, DOOM_II.WAD's sum `D5BB8D40` (the PC's), no protocol error. That run found one more
+fault: the sum took a byte past the end of an odd-length file. What a PC cannot show: the real port's 16-bit
+auto-read mode (krikzz's sample is all that is known of it) - test 3's second line is its first trial.
+
+Also: the byte-mode read is the first 512 KB only; the folder scan has a budget per folder.

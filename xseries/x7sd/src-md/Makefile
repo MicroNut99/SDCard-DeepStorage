@@ -21,8 +21,15 @@ m68k.elf: $(OBJS)
 	$(CC) $(LINKFLAGS) $(OBJS) -o $@
 	@! $(PREFIX)nm $@ | grep -q ' U ' || { $(PREFIX)nm $@ | grep ' U '; echo "*** undefined symbols"; exit 1; }
 
+# sdx.c runs with RV = 1: its code and every constant in work RAM (.data), nothing left in the cart - the build stops
+# if any other section with contents is left (5D03 hung on the console on string constants in .rodata.str1.1)
 sdx_ram.o: sdx.o
 	$(OBJC) --rename-section .text=.data --rename-section .rodata=.data --rename-section .rodata.str1.1=.data $< $@
+	@! $(PREFIX)objdump -h $@ | grep -E '^ +[0-9]+ ' | grep -v -E ' \.(data|bss|comment) ' \
+	  || { echo "*** sdx_ram.o: a section would stay in the cart"; rm -f $@; exit 1; }
+
+sdx.o: sdx.c
+	$(CC) $(CCFLAGS) -fno-jump-tables $< -o $@
 
 %.o: %.c
 	$(CC) $(CCFLAGS) $< -o $@

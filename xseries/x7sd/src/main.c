@@ -95,7 +95,7 @@ RAMCODE static int md_park(uint16_t cmd, uint16_t a2, uint32_t a8, uint16_t a12)
         COMM_W(2) = a2; COMM_L(8) = a8; COMM_W(12) = a12;
         COMM_W(0) = cmd;
         n = 0;
-        while (COMM_W(0) != 0) if (++n > 400000000u) { ok = 0; break; }
+        while (COMM_W(0) != 0) if (++n > 4000000000u) { ok = 0; break; }
     }
     sr_set(s);
     return ok;
@@ -261,15 +261,19 @@ int main(void)
     const uint16_t found = (uint16_t)COMM_W(2), sig = (uint16_t)COMM_W(4), spc = (uint16_t)COMM_W(6);
     const uint32_t dsize = COMM_L(8), wsize = COMM_L(12);
     {
-        Ln l; z_(&l); s_(&l, "2 SECTOR 0 "); h_(&l, sig, 4); s_(&l, " CLUSTER "); d_(&l, (spc & 0xFF) * 512 / 1024); s_(&l, " KB");
-        s_(&l, " DIR SECTORS "); d_(&l, (uint16_t)COMM_W(10));
-        put(row++, sig == 0xAA55 ? C_GREEN : C_RED, l.b);
-        if (found & 0xFF00) { z_(&l); s_(&l, "  READ ERROR "); h_(&l, found, 4); put(row++, C_RED, l.b); }
+        const int err = found >> 8;
+        Ln l; z_(&l); s_(&l, "2 FAT32 ");
+        if (err == 0xEE) s_(&l, "VOLUME NOT FOUND");
+        else if (err) { s_(&l, "READ ERROR "); h_(&l, err, 2); }
+        else { s_(&l, "OK, CLUSTER "); d_(&l, spc / 2); s_(&l, " KB"); }
+        s_(&l, " SIG "); h_(&l, sig, 4);
+        put(row++, err ? C_RED : C_GREEN, l.b);
         z_(&l); s_(&l, "  X7SDDATA.BIN "); if (found & 1) { d_(&l, dsize); s_(&l, " BYTES"); } else s_(&l, "NOT FOUND");
         put(row++, (found & 1) ? C_GREEN : C_YELLOW, l.b);
-        z_(&l); s_(&l, "  /DOOM32XSD/ "); s_(&l, (spc & 0x100) ? "FOUND" : "NOT FOUND");
-        if (spc & 0x100) { s_(&l, (found & 2) ? ", DIR.BIN" : ", NO DIR.BIN"); s_(&l, (found & 4) ? ", DOOM_II.WAD" : ", NO DOOM_II"); }
-        put(row++, (spc & 0x100) && (found & 6) == 6 ? C_GREEN : C_YELLOW, l.b);
+        z_(&l); s_(&l, "  /DOOM32XSD/ "); s_(&l, (found & 8) ? "FOUND" : "NOT FOUND");
+        if (found & 8) { s_(&l, (found & 2) ? ", DIR.BIN" : ", NO DIR.BIN"); s_(&l, (found & 4) ? ", DOOM_II.WAD" : ", NO DOOM_II"); }
+        put(row++, (found & 14) == 14 ? C_GREEN : C_YELLOW, l.b);
+        show();
     }
 
     /* 3: X7SDDATA.BIN read and checked, a byte at a time and in the 16-bit mode */
@@ -285,15 +289,16 @@ int main(void)
             put(row++, (st >> 8) ? C_RED : C_GREEN, l.b);
             z_(&l); s_(&l, "    DATA ");
             if (st >> 8) { s_(&l, "READ ERROR "); h_(&l, st >> 8, 2); }
+            else if (!(st & 1)) s_(&l, "NOT ALL READ");
             else if (bad) { d_(&l, bad); s_(&l, " WORDS WRONG FROM SECTOR "); d_(&l, fb); }
             else s_(&l, "RIGHT");
-            put(row++, (bad || (st >> 8)) ? C_RED : C_GREEN, l.b);
+            put(row++, (bad || (st >> 8) || !(st & 1)) ? C_RED : C_GREEN, l.b);
             show();
         }
     }
 
     /* 4: DOOM_II.WAD from /DOOM32XSD/ in the 16-bit mode: the time and its words' sum (the PC's in the README) */
-    if ((spc & 0x100) && (found & 4)) {
+    if (found & 4) {
         put(row, C_CYAN, "4 DOOM_II.WAD..."); show();
         md(0x1000, 0, 0, 0);
         const uint16_t st = (uint16_t)COMM_W(2), fr = (uint16_t)COMM_W(4);
@@ -302,9 +307,9 @@ int main(void)
         Ln l; z_(&l); s_(&l, "4 DOOM_II "); d_(&l, n / 1024); s_(&l, " KB "); d_(&l, ms); s_(&l, " MS = ");
         d_(&l, ms ? (n / 1024) * 1000u / ms : 0); s_(&l, " KB/S");
         put(row++, (st >> 8) ? C_RED : C_GREEN, l.b);
-        z_(&l); s_(&l, "    SUM "); h_(&l, sum, 8); if (st >> 8) { s_(&l, " ERROR "); h_(&l, st >> 8, 2); }
-        put(row++, (st >> 8) ? C_RED : C_WHITE, l.b);
-        (void)wsize;
+        z_(&l); s_(&l, "    "); d_(&l, n); s_(&l, " OF "); d_(&l, wsize); s_(&l, " SUM "); h_(&l, sum, 8);
+        if (st >> 8) { s_(&l, " ERROR "); h_(&l, st >> 8, 2); }
+        put(row++, (st >> 8) || n != wsize ? C_RED : C_WHITE, l.b);
     }
     md(0x0601, 1, 0, 0);
     put(NL - 1, C_YELLOW, "DONE - PHOTOGRAPH THIS SCREEN");
