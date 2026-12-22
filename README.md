@@ -3,8 +3,8 @@
 **A flash cart's SD card as a game's deep storage**: keep the game's data in files on the card and fetch it while the
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
-**Proven on the console: the Mega EverDrive PRO only.** The X series (X5, X7) and third-party carts are next; until
-their probe has run on a console, nothing here applies to them.
+**Proven on the console: the Mega EverDrive PRO and the Mega EverDrive X7** (reading). The X5 and third-party carts are
+next; until their probe has run on a console, nothing here applies to them.
 
 ## The bar
 
@@ -39,6 +39,7 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 | Folder | What |
 |---|---|
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
+| [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the X7's registers and rules, the mapper probe, the SD probe, a driver |
 | [`medpro/probe/`](medpro/probe) | the console probe (a 32X ROM from the EverDrive menu, no Sega CD): registers, MCU, file, bulk speed and check, FIFO speed and check, the CPUs during a copy |
 
 The plan for every new cart: a probe first (does anything answer from the game side; can a file be opened and read;
@@ -51,6 +52,10 @@ into a table here; a driver only after that.
 the card, `ARES_EDIO_SD=<folder>`) and, on its `dvfx` branch, the bulk copy with SYSSTAT's strobe and busy bit and a
 CPU's cart read during a copy reading `0xD0D0` as on the console. Its MCU timer steps a millisecond a read, so speeds
 measured there mean nothing. A green emulator run is never a console pass.
+
+The X7 (`--ramcart-type x7 --sdcard <folder|image>`): the card's SPI port at `0xA130E0`-`E7` as the console has it, from
+branch `x7sd-console` on (v1.18's register map was a guess and is wrong). The X7 SD probe runs to its end there with the
+console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`ARES_RV68K_TRAP=1` stops on it).
 
 ## Known limits
 

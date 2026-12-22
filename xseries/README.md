@@ -1,41 +1,49 @@
 # Mega EverDrive X series (X3, X5, X7): the sources, and what the X7 probe measured
 
-**Measured (X7 only, 22 Dec 2026, `x7probe/`):** on the console every mapper test passed; the bank-31 save area does not survive a power-off - x7probe/README.md. Everything else below is what public sources say, still to be confirmed or corrected on a console.
+**Measured (X7 only, 22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
+202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X3 and X5: no
+probe has run.
 
-## What the sources say
+## The registers (krikzz's `extended_ssf-v2.txt`, proven on the X7)
 
-- The X series answer at `0xA130xx` only when the ROM's header has **`SEGA SSF`** at 0x100 (the "extended SSF" mapper),
-  the same switch the Pro uses. (blog-5et, "Detecting Mega Everdrive Models", Feb 2025; Sonic Retro forum, Apr 2024)
-- **`0xA130F0`**: the mapper's control word; written with **`0x8000`** to enable register access. `0xA130F2-FE`: the
-  512 KB bank of windows 1-7 (as on the Pro).
-- **`0xA130E4`**: an I/O status word. On an X7: `0x4009` / `0x0009` idle without USB, `0x4003` / `0x0003` with USB;
-  the high byte `0x40` with an SDHC card, `0x00` with an SD card. Bit 1 = ready to write (USB), bit 2 = ready to read.
-- **`0xA130E2`**: a data register. Its high byte at `0xA130E3` is the USB byte; the word register is, in one author's
-  words, "used to send word sized data to the SD card" - i.e. **the card is reached directly (SPI), not through an MCU
-  with a file system** as on the Pro. The game would do the SD protocol and FAT itself.
-- **`0xA130E6`**: a configuration word (written with 1 for USB). Its other bits presumably select the SPI side, its speed,
-  chip select and 8/16-bit transfers - **not documented in the sources found**.
-- krikzz published a register description (`ssf-v2.txt`) and a USB sample for the Mega EverDrive v2 / X series on his
-  support site; that site refuses automated fetching, so it has to be downloaded by hand.
+They answer with `SEGA SSF` in the ROM's header and, on a 32X, only with RV = 1.
+
+| Register | |
+|---|---|
+| `0xA130E0` | the SD card's SPI data. A write clocks a byte out and one in; a read gives the byte that came in. In the auto-read mode a read gives a word and fetches the next two bytes; the first read of the mode is a dummy, and the mode takes the sector's CRC itself |
+| `0xA130E4` | status: `0x400D` on this X7 with an SDHC card |
+| `0xA130E6` | config: bit 0 = 1 the card not selected; bits 1 + 2 the 16-bit auto-read mode |
+| `0xA130F0` | the mapper's control: `0xC000` (P + X, the 32X mode), `0xE000` with the PSRAM's write bit |
+| `0xA130F2`-`FE` | the 512 KB bank in windows 1-7 |
+
+**Corrected here:** this page used to give public posts' `0xA130E2` as the SD card's data register. That is not where the
+card is; `0xA130E0` is.
+
+## What was learned building a game on it (22 Dec 2026)
+
+- **With RV = 1 a 68000 read of the cart (`0x880000`-`0x9FFFFF`) never ends**: a black screen, no message. It stopped the
+  first three SD probes and a whole game build. Every time it was one string or one never-written array that the compiler
+  had put in `.rodata`, read by code that was itself safely in work RAM. Keep RV = 1 inside a few small functions in work
+  RAM, do names, FAT and everything else from the cart with RV = 0, and check the *linked* program for cart addresses.
+- **Test with an emulator that stops on it.** ares (below) now reports that read with its PC, as `[32X TRAP]`.
+- Both SH2s wait in SDRAM while the 68000 has RV = 1; let them go again between pieces of 512 bytes or a few KB.
+- About half the lumps in a DOOM WAD start at an odd byte: a reader that can only do words, or that asks for the sector
+  again at every odd piece, loses most of the speed. The driver keeps the last word and shifts.
+- **With a Sega CD attached for its sound only**, nothing may ask its CPU to read a file: with no disc in the drive that
+  command never comes back. Read the sound from the SD card into Word RAM and have the Sub-CPU copy it from there (ares,
+  an empty tray; not yet on a console).
+- The X7's own save area (bank 31) is lost at a power-off (x7probe, run 7A08): saves belong in a file on the card.
+
+## What the public sources said (before the probes)
+
+- krikzz's documents are on his support site and have to be downloaded by hand.
 - The Pro, for comparison: status at `0xA130D4` reads `0x55Ax`; its `0xA130E4` reads `0x3F00`.
 
-## What the probe must answer
+## Still open
 
-1. With `SEGA SSF` and `0xA130F0 = 0x8000`: do `0xA130E2-E6` answer (the values above), with the 32X attached and RV = 0 / 1?
-2. The SPI side: chip select, clock speed, 8- and 16-bit transfers - the SD card's CMD0 / CMD8 / ACMD41 in SPI mode
-   answered?
-3. A block read (CMD17 / CMD18): the speed with the 68000 moving words in a tight loop from work RAM; the data right?
-4. The FAT on top of that (a small driver, e.g. FatFs's read-only part): a file found and read at what speed?
-5. Can the cart's own memory (the PSRAM) be filled from the card by anything other than the 68000?
-6. What may the SH2s do meanwhile (on a 32X): can they read the cart while the 68000 reads the card?
-
-A 68000 moving 16-bit words from a register in a tight loop does in the order of a word every 2-3 us, so the bar
-(150 KB/s, a word every 13 us) looks reachable even without DMA - an estimate, to be measured.
-
-## Needed from the owner
-
-- krikzz's `ssf-v2.txt` and the Mega EverDrive v2 / X USB sample (his support site, mega-everdrive folder), saved
-  into the work folder - the bits of `0xA130E6` and the exact data register behaviour are in them.
+- Writing to the card (CMD24) on a console. X5 and X3 (a different FPGA / a CPLD): nothing measured.
+- More than one X7 and more than one SDHC card.
+- The PSRAM above bank 7 (it has no other loader than the 68000): written and read back only in banks up to 7 so far.
 
 ## Sources
 
