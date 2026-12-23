@@ -3,8 +3,9 @@
 **A flash cart's SD card as a game's deep storage**: keep the game's data in files on the card and fetch it while the
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
-**Proven on the console: the Mega EverDrive PRO and the Mega EverDrive X7** (reading). The X5 and third-party carts are
-next; until their probe has run on a console, nothing here applies to them.
+**Proven on the console: the Mega EverDrive PRO and the Mega EverDrive X7** (reading).
+**Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the card. The X5 and other third-party carts
+are next; until their probe has run on a console, nothing here applies to them.
 
 ## The bar
 
@@ -17,8 +18,9 @@ the data right every time, and without stopping the game for longer than a CD re
 |---|---|---|---|---|
 | **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
 | **Mega EverDrive X7** | yes: the card itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself | **202 KB/s** (16-bit auto-read), 103 KB/s a byte at a time | **proven on the console**, 22 Dec 2026: [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
+| **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the card; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
 | Mega EverDrive X5 | presumably as the X7 | - | - | probe to write |
-| third-party carts | most expose none | - | - | probe each one |
+| other third-party carts | most expose none | - | - | probe each one |
 
 1x CD-ROM: 150 KB/s. Every Pro figure above was read off the console's screen; none is an estimate.
 

@@ -1,5 +1,8 @@
 # EverDrive-MD V3 and its clones
 
+**This cart cannot be used for deep storage.** Its menu can read the SD card, but the cart cuts that off as soon as a
+Genesis or 32X game starts, so everything a game needs has to be in the one ROM it was loaded from.
+
 **Status (console, 23 Dec 2026, a clone, probe E301): the card can be read, but only in the menu mode. In the mode the
 menu gives Genesis and 32X games the port is gone, and nothing tried brings it back: no deep storage for a normal game.**
 
