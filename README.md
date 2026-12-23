@@ -40,6 +40,7 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 |---|---|
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the X7's registers and rules, the mapper probe, the SD probe, a driver |
+| [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: the registers as its menu uses them, a probe - not run on a console yet |
 | [`medpro/probe/`](medpro/probe) | the console probe (a 32X ROM from the EverDrive menu, no Sega CD): registers, MCU, file, bulk speed and check, FIFO speed and check, the CPUs during a copy |
 
 The plan for every new cart: a probe first (does anything answer from the game side; can a file be opened and read;
