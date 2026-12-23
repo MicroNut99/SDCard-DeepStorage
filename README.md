@@ -77,5 +77,13 @@ console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`
 
 ## Licence
 
-MIT. The protocol is krikzz's (github.com/krikzz/mega-ed-pub, MIT). The probe's start-up code is Chilly Willy's
-Sega CD / 32X support code (MIT, Joseph Fenton). No game data, ROMs, BIOS or SD-card images are in this repository.
+MIT. The PRO's protocol is krikzz's (github.com/krikzz/mega-ed-pub, MIT: [medpro/probe/LICENSE-krikzz.md](medpro/probe/LICENSE-krikzz.md)),
+and the X series' registers are from his `extended_ssf-v2.txt`. The probes' start-up code is Chilly Willy's Sega CD / 32X
+support code (MIT, Joseph Fenton: `LICENSE-ChillyWilly.md` beside each probe). No game data, ROMs, BIOS or SD-card images
+are in this repository.
+
+## Credits
+
+krikzz (the carts, his protocol and notes), Chilly Willy (the start-up code), the public sources on the X series
+(blog-5et, Kilo on Sonic Retro, SpritesMind), DejaVu (the probes' font), ares (the emulator). Everyone, with what they
+made: [CREDITS.md](CREDITS.md).
