@@ -8,15 +8,6 @@ game runs, instead of from a CD drive or a ROM that has to hold everything. Sega
 **Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the card. The X5 and other third-party carts
 are next; until their probe has run on a console, nothing here applies to them.
 
-## Download: the sound core for the Mega EverDrive PRO
-
-**[`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** - put it beside a game's `.32x` on the card. 6 effect voices and
-music **streamed from the SD card in stereo at 44,100 Hz**, through the cart's own audio output, with no Sega CD. It is
-not tied to a game: DOOM32X_SDFX and OpenLara32X_SDFX use the same file. The smaller, older core (mono music at
-22,050 Hz) is kept too: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf). **Making music tracks for it from WAV files: [rbf/MUSIC.md](rbf/MUSIC.md).**
-What each does, and why they are not tied to a game: [rbf/](rbf/README.md); how to
-use one in your own game, and its source: [doom32xsd/](doom32xsd/README.md).
-
 ## The bar
 
 A cart counts as deep storage when a game can read a file from its card **faster than a 1x CD-ROM (150 KB/s)**, with
@@ -45,6 +36,15 @@ the data right every time, and without stopping the game for longer than a CD re
 
 The rules that come with it are in [medpro/README.md](medpro/README.md): the MCU's registers need RV = 1 on a 32X, the
 CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and so on.
+
+## Download: the sound core for the Mega EverDrive PRO
+
+**[`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** - put it beside a game's `.32x` on the card. 6 effect voices and
+music **streamed from the SD card in stereo at 44,100 Hz**, through the cart's own audio output, with no Sega CD. It is
+not tied to a game: DOOM32X_SDFX and OpenLara32X_SDFX use the same file. The smaller, older core (mono music at
+22,050 Hz) is kept too: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf). **Making music tracks for it from WAV files: [rbf/MUSIC.md](rbf/MUSIC.md).**
+What each does, and why they are not tied to a game: [rbf/](rbf/README.md); how to
+use one in your own game, and its source: [doom32xsd/](doom32xsd/README.md).
 
 ## A game built on it: DOOM32X_SDFX
 
