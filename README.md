@@ -44,6 +44,14 @@ the music - from 25 Dec 2026 the music streamed from the card in stereo at 44,10
 its time. Ran on the console on the PRO (22 and 25 Dec 2026) and on the X7 (23 Dec 2026). The code, the core and how to use
 them: [doom32xsd/](doom32xsd/README.md).
 
+## A second game: OpenLara32X_SDFX
+
+OpenLara CD32X (Tomb Raider) the same way: on the Mega EverDrive PRO with no Sega CD, the levels, pictures, movies and
+saves through the cart's MCU, and the music streamed from the card through the same sound core (kit 6: the `.rbf` is
+DOOM's, unchanged - it is not tied to a game); on the X series the card by SPI and the music from a disc. **In the ares
+emulator only so far.** Its source: [MicroNut99/OpenLaraCD32X-REV](https://github.com/MicroNut99/OpenLaraCD32X-REV),
+branch `sdcard` (`OpenLaraCD32X/SD.md`).
+
 ## Layout
 
 | Folder | What |
