@@ -1,11 +1,10 @@
 @echo off
-rem build_doomsfx.bat - DOOM CD32X's sound-effects core (fpga\doomsfx): mega-pro.rbf for the .32x
+rem build_doomsfx.bat - DOOM CD32X's sound core (fpga\doomsfx, kit 6: stereo music at 44,100 Hz, streamed): mega-pro.rbf for the .32x
 rem
 rem Double-click it. It copies the sound core into krikzz's FPGA tree, builds it with Quartus (5-10 minutes) and
 rem leaves mega-pro.rbf beside this .bat. Copy mega-pro.rbf and the .32x into one folder of the SD card (no .cue).
-rem EDIT THESE TWO LINES: your Quartus Lite, and your copy of krikzz/mega-ed-pub's fpga folder
-set QUARTUS=C:\intelFPGA_lite\quartus\bin64\quartus_sh.exe
-set FPGA=C:\mega-ed-pub\fpga
+set QUARTUS=S:\KoboPort\sega-toolchain-12.1\sega\altera_lite\quartus\bin64\quartus_sh.exe
+set FPGA=S:\KoboPort\sega-toolchain-12.1\sega\fpga_work\mega-ed-pub\fpga
 
 set SRC=%~dp0..
 if not exist "%QUARTUS%" ( echo *** Quartus not found: %QUARTUS% & pause & exit /b 1 )
@@ -32,7 +31,10 @@ type "%FPGA%\fpga_pro\map_doomsfx\output_files\mega-pro.fit.summary" 2>nul
 type "%FPGA%\fpga_pro\map_doomsfx\output_files\mega-pro.sta.summary" 2>nul | findstr /i "Slack Clock"
 if not "%RC%"=="0" ( echo *** Quartus stopped: see %FPGA%\fpga_pro\map_doomsfx\build.log & pause & exit /b 1 )
 copy /y "%FPGA%\fpga_pro\map_doomsfx\output_files\mega-pro.rbf" "%~dp0mega-pro.rbf" >nul
+rem (the owner's test folder, beside this kit: everything for the SD card in one place)
+if exist "%~dp0..\..\SFXKIT2_CARD" copy /y "%FPGA%\fpga_pro\map_doomsfx\output_files\mega-pro.rbf" "%~dp0..\..\SFXKIT2_CARD\mega-pro.rbf" >nul
+if exist "%~dp0..\..\DOOM32X_SDFX" copy /y "%FPGA%\fpga_pro\map_doomsfx\output_files\mega-pro.rbf" "%~dp0..\..\DOOM32X_SDFX\mega-pro.rbf" >nul
 certutil -hashfile "%~dp0mega-pro.rbf" MD5
 echo.
-echo Done: mega-pro.rbf beside this .bat. Check the slack lines above: none may be negative.
+echo Done: mega-pro.rbf beside this .bat and in SFXKIT2_CARD. Check the slack lines above: none may be negative.
 pause

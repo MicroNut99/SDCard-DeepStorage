@@ -94,6 +94,9 @@ static int ram_block(uint8_t *d, uint16_t n) SD_ATTR;
 #endif
 static int ram_tomem(uint32_t dest, uint32_t max) SD_ATTR;
 #ifndef CARTX
+static int ram_piece(uint32_t fpos, uint32_t dest, uint32_t n, uint8_t *hdr) SD_ATTR;
+#endif
+#ifndef CARTX
 static int ram_go(uint32_t dest, uint32_t size) SD_ATTR;
 static int ram_song(uint32_t n) SD_ATTR;
 static void ram_songrd(volatile uint16_t *d, uint32_t ofs, uint16_t n) SD_ATTR;
@@ -620,6 +623,8 @@ uint16_t sd_mus_st = 0xFFFF;            /* (for a diagnostic) */
 #ifdef CARTX
 /* CARTX (the X series): no FPGA to play them */
 uint16_t sd_music(uint32_t track) { (void)track; return 0; }
+uint32_t sd_stream_piece(void) { return 0; }
+uint32_t sd_stream_piece_t(void) { return 0; }
 uint16_t sd_sfxpack(uint32_t n) { (void)n; return 0; }
 #else
 static char sd_musname[] = "MUS00.BIN";
@@ -640,9 +645,152 @@ static void sd_mus_count(void)
     sd_mus_tracks = n > 2 ? (uint16_t)(n - 1) : 0;
 }
 
-/* crt0.s start_cd: track n's file into the cart; 0x4D55 when it is there, else 0 */
+/* ---- fpga/doomsfx kit 5 (V16, 24 Dec 2026, the owner: stereo, nothing cut): the track STREAMED -------------------------
+   The core plays the file as it comes through the cart's SRAM chip (512 KB at the MCU's 0x1000000: a ring; krikzz's SSF
+   mapper does not use that chip, and the effects' bank in the PSRAM is not touched).  sd_music with bit 13 opens the
+   track and puts its first pieces at the ring's start; crt0.s stream_piece (the SH2 asks when the ring has room:
+   marssound.c fx_stream_feed) the next 8 KB after the last, round the ring; at the file's end with bit 12 (loop) its
+   samples again from byte 8.  Each piece: the SH2s parked, the MCU's file closed, the track opened, FPTR, the MCU's own
+   copy (about 8 ms), closed.  A piece's size comes back in COMM8 (0: the track is over, or the card failed). */
+#define MS_RING   0x80000UL
+#define MS_PIECE  0x2000UL          /* 8 KB: under 2 ms of the MCU's copy - the core's queue holds 5.8 ms of a 44,100 Hz
+                                       stereo track (V18) */
+#define MS_OPEN   100               /* sd_open_now: the MCU's open file is the track (V18: it stays open between pieces) */
+static uint8_t  ms_on = 0, ms_loop = 0, ms_track = 0;
+static uint32_t ms_pos = 0, ms_w = 0, ms_end = 0;      /* the file's place, the ring's, the end of the file's samples */
+static uint32_t ms_fp = 0xFFFFFFFFUL;                  /* where the MCU's file pointer is (V18) */
+
+/* (RV = 1, in work RAM) sd_path's n bytes from fpos into the cart's memory at dest; hdr: the file's first 8 bytes too */
+static int ram_piece(uint32_t fpos, uint32_t dest, uint32_t n, uint8_t *hdr)
+{
+    uint16_t sr;
+    uint8_t r1;
+    int r;
+    RV_ON(sr);
+    r = 0;
+    if (sd_open_now != MS_OPEN || hdr) {            /* V18: the track stays open from piece to piece - opened only when
+                                                       another file was read since (a WAD: sd_read closes this one) */
+        if (sd_open_now >= 0) {
+            ed_cmd(0xCE);               /* FCLOSE */
+            (void)ed_status();
+        }
+        ed_cmd(0xC9); ED_DATA = 0x01; ed_str(sd_path);     /* FOPN, FA_READ */
+        r = ed_status();
+        ms_fp = 0;
+    }
+    if (!r && hdr) {
+        ed_cmd(0xCA); put32(8);         /* FRD: the header */
+        if (ed_rd(&r1, 1) || r1 || ed_rd(hdr, 8))
+            r = 0x500;
+        ms_fp = 8;
+    }
+    if (!r && n && ms_fp != fpos) {     /* (the pieces follow each other: the pointer is moved only at a loop) */
+        ed_cmd(0xCF); put32(fpos);      /* FPTR */
+        r = ed_status();
+    }
+    if (!r && n) {
+        r = ram_go(dest, n);
+        ms_fp = fpos + n;
+    }
+    if (r) {
+        ed_cmd(0xCE);
+        (void)ed_status();
+        ed_flush();
+        ms_fp = 0xFFFFFFFFUL;
+    }
+    RV_OFF(sr);
+    sd_open_now = r ? -1 : MS_OPEN;
+    return r;
+}
+
+/* V18: the line the Genesis' VDP is drawing, 0 to 261 (NTSC) or 312 (PAL), from its V counter - which counts 0x00-0xEA
+   then 0xE5-0xFF (NTSC), 0x00-0x102 then 0x1CA-0x1FF (PAL): a value that comes twice is taken as its first time */
+uint32_t sd_stream_piece(void);
+static uint16_t ms_line(void)
+{
+    uint16_t v = *(volatile uint8_t *)0xC00008;
+    if (*(volatile uint8_t *)0xA10001 & 0x40)       /* PAL */
+        return v;
+    return v > 0xEA ? v + 6 : v;
+}
+
+/* crt0.s stream_piece (V18): the next piece, and how long the SH2s stood still for it - the Genesis' lines (63.6 us each)
+   from before they were parked to after they were let go, in the high word; the piece's size in the low one */
+uint32_t sd_stream_piece_t(void)
+{
+    uint16_t pal = *(volatile uint8_t *)0xA10001 & 0x40, a = ms_line(), b, d;
+    uint32_t n = sd_stream_piece();
+    b = ms_line();
+    if (b >= a) d = b - a;
+    else d = b + (pal ? 313 : 262) - a;
+    return ((uint32_t)d << 16) | n;
+}
+
+/* the next piece of the stream into the ring; its size (0: none) */
+uint32_t sd_stream_piece(void)
+{
+    uint32_t n;
+    int r;
+    if (!ms_on)
+        return 0;
+    n = ms_end - ms_pos;
+    if (n > MS_PIECE) n = MS_PIECE;
+    if (n > MS_RING - ms_w) n = MS_RING - ms_w;
+    sd_mus_name(ms_track);
+    sd_park();
+    r = ram_piece(ms_pos, 0x1000000UL + ms_w, n, 0);
+    sd_unpark();
+    if (r) {
+        sd_mus_st = (uint16_t)r;
+        ms_on = 0;
+        return 0;
+    }
+    ms_pos += n;
+    ms_w = (ms_w + n) & (MS_RING - 1);
+    if (ms_pos >= ms_end) {
+        if (ms_loop) ms_pos = 8;        /* the samples again (the core's decoders start again there) */
+        else ms_on = 0;
+    }
+    return n;
+}
+
+static uint16_t sd_stream_open(uint32_t track, int loop)
+{
+    uint8_t h[8];
+    uint32_t len, words;
+    int r;
+    ms_on = 0;
+    sd_mus_name((int)track);
+    sd_park();
+    r = ram_piece(0, 0, 0, h);          /* the header: 'MU', bit 0 of word 1 stereo, the count of samples (frames) */
+    sd_unpark();
+    if (r || h[0] != 0x4D || h[1] != 0x55)
+        return 0;
+    len = (uint32_t)h[4] << 24 | (uint32_t)h[5] << 16 | (uint32_t)h[6] << 8 | h[7];
+    words = (h[3] & 1) ? (len + 1) >> 1 : (len + 3) >> 2;      /* a word: two stereo frames, or four mono samples */
+    if (!words)
+        return 0;
+    ms_end = 8 + (words << 1);
+    ms_pos = 0; ms_w = 0; ms_loop = (uint8_t)loop; ms_track = (uint8_t)track; ms_on = 1;
+    {   /* the first 256 KB (12 s of a stereo track) before it plays: a level's load right after the song's start, or a
+           slow tic, must not let the core run past what is in the ring.  COMM8: how much is there */
+        uint32_t got = 0, n;
+        while (got < 0x60000UL && (n = sd_stream_piece()) != 0)        /* (V18: 384 KB - 8.7 s at 44,100 Hz) */
+            got += n;
+        *(volatile uint32_t *)0xA15128 = got;
+        return got ? 0x4D55 : 0;
+    }
+}
+
+/* crt0.s start_cd: track n's file into the cart; 0x4D55 when it is there, else 0.  Bit 13: as a stream (bit 12: loop) */
 uint16_t sd_music(uint32_t track)
 {
+    if (track & 0x2000) {
+        if (!sd_ok || (track & 0xFF) < 2 || (track & 0xFF) > sd_mus_tracks)
+            return 0;
+        return sd_stream_open(track & 0xFF, (track & 0x1000) != 0);
+    }
+    ms_on = 0;
     if (!sd_ok || track < 2 || track > sd_mus_tracks)
         return 0;
     sd_mus_name((int)track);

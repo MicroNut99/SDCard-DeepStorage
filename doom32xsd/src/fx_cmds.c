@@ -17,7 +17,8 @@ static int fx_kit = 0;
 /* one command byte */
 static void fx_b(int b) { (void)FX_CART(0x3FFC00 + 2 * b); }
 
-/* is the core there?  Status word 0 is 'SF', word 1 its kit: 2 = effects, 3 = effects + the music voice.
+/* is the core there?  Status word 0 is 'SF', word 1 its kit: 2 = effects, 3 = + the music voice (mono,
+   22,050 Hz, the whole track in the cart first), 4 = + stereo files, 5 = + a track streamed, 6 = + 44,100 Hz files.
    Without the .rbf these addresses read the cart's own memory, so ask once at the start and keep the answer. */
 static int fx_probe(void)
 {
@@ -31,7 +32,8 @@ static int fx_status(void) { return FX_CART(0x3FFE04); }
 /* DOOM's stereo separation (0 left - 128 centre - 255 right) and volume (0-255) as the core's left / right (0-127) */
 static void fx_lr(int sep, int vol, int *l, int *r)
 {
-    int v = vol >> 1;
+    int v = vol >> 2;       /* 0-63: half the core's scale. At 0-127 (DOOM V18 and before) six voices on a CD track ran
+                               into the mix's clamp on the console: crackling in busy scenes. The music at half too */
     if (sep >= 255) { *l = *r = v; return; }
     *l = (v * (2 * (256 - sep) > 256 ? 256 : 2 * (256 - sep))) >> 8;
     *r = (v * (2 * sep > 256 ? 256 : 2 * sep)) >> 8;
@@ -50,7 +52,7 @@ static void fx_play(int src, int id, int sep, int vol, int freq)
     if (p > 16383) p = 16383;
     fx_pitch[v] = (uint16_t)p;
     fx_lr(sep, vol, &l, &r);
-    fx_b(0x80 | v); fx_b(id); fx_b(l); fx_b(r); fx_b(p >> 7); fx_b(p & 127); fx_b(fx_muffle(vol)); fx_b(48);  /* 48: reverb send */
+    fx_b(0x80 | v); fx_b(id); fx_b(l); fx_b(r); fx_b(p >> 7); fx_b(p & 127); fx_b(fx_muffle(vol)); fx_b(24);  /* 24: reverb send */
 }
 
 /* a playing voice moved: new volumes, the same pitch */
@@ -60,7 +62,7 @@ static void fx_update(int src, int sep, int vol)
     if (v < 0 || v >= FX_VOICES) return;
     p = fx_pitch[v];
     fx_lr(sep, vol, &l, &r);
-    fx_b(0x90 | v); fx_b(l); fx_b(r); fx_b(p >> 7); fx_b(p & 127); fx_b(fx_muffle(vol)); fx_b(48);
+    fx_b(0x90 | v); fx_b(l); fx_b(r); fx_b(p >> 7); fx_b(p & 127); fx_b(fx_muffle(vol)); fx_b(24);
 }
 
 static void fx_stop(int src) { if (src >= 1 && src <= FX_VOICES) fx_b(0xA0 | (src - 1)); }
@@ -80,3 +82,47 @@ static void fx_music_off(void) { fx_b(0xE0); }
 static void fx_music_on(int vol, int loop) { fx_b(0xD0); fx_b(vol & 127); fx_b(loop ? 1 : 0); }
 static void fx_music_vol(int vol) { fx_b(0xF0); fx_b(vol & 127); }
 static int  fx_music_playing(void) { return fx_kit >= 3 && (fx_status() & 0x100) != 0; }
+
+/* ---- the music voice STREAMED (kit 5 on; kit 6: 44,100 Hz files) - DOOM32X_SDFX V19 -----------------------------
+   The track is not copied into the cart first. The 68000 has the MCU copy it, 8 KB at a time, into the cart's 512 KB
+   SRAM chip (the MCU's address 0x1000000; krikzz's mapper does not use that chip) as a ring: src/sd_fs.c
+   sd_stream_open (the header and the first 384 KB) and sd_stream_piece (the next piece; at the file's end a looping
+   track goes on with its samples from byte 8). The core plays the ring through a queue of its own, so a copy never
+   interrupts it, and the effects' bank is not touched: nothing has to stop for the music.
+     1. fx_music_off()
+     2. ask the 68000 to open the track       the bytes it put in the ring come back: fx_stream_begin(them, ...)
+     3. once a tic (and during long loads): fx_stream_feed()
+   Status word 8 (0x3FFE10): the ring's word the core fetches next, / 4.  Word 9 (0x3FFE12, kit 6): the samples the
+   stream held because its queue was empty, since the track began - 0 or a few dozen when all is well.
+   On the console (DOOM V18, 44,100 Hz stereo: 44 KB a second): the SH2s stood still 19 ms a second for the pieces;
+   word 9 read 29-30 a track, once at its start. */
+static unsigned fx_strm_fed, fx_strm_used;
+static uint16_t fx_strm_rp;
+static int fx_strm_on;
+
+/* your game's call to the 68000: the stream's next piece into the ring; its size, 0 when the track is over */
+extern unsigned game_stream_piece(void);
+
+static void fx_stream_begin(unsigned bytes_in_ring, int vol, int loop)
+{
+    fx_strm_fed = bytes_in_ring; fx_strm_used = 0; fx_strm_rp = 0; fx_strm_on = 1;
+    fx_b(0xD0); fx_b(vol & 127); fx_b((loop ? 1 : 0) | 4);          /* MUSIC, flags bit 2: the stream */
+}
+
+/* 1 = the core has passed what the ring holds (the game stood still too long): stop the music and start the track
+   again, or it plays what was in the ring before */
+static int fx_stream_feed(void)
+{
+    uint16_t rp;
+    unsigned n;
+    if (!fx_strm_on) return 0;
+    if (!(fx_status() & 0x100)) { fx_strm_on = 0; return 0; }       /* the track ended */
+    rp = FX_CART(0x3FFE10);
+    fx_strm_used += (unsigned)(uint16_t)(rp - fx_strm_rp) << 3;     /* (ring words / 4 -> bytes) */
+    fx_strm_rp = rp;
+    if ((int)(fx_strm_fed - fx_strm_used) < 0) return 1;
+    if (fx_strm_fed - fx_strm_used > 0x80000 - 0x8000) return 0;    /* the ring is full */
+    n = game_stream_piece();
+    fx_strm_fed += n;
+    return 0;
+}

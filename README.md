@@ -40,7 +40,8 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 
 DOOM CD32X Fusion with no disc: the WADs, the sound effects, the music and the intro video come from the card while the
 game runs. On the Mega EverDrive PRO it needs no Sega CD at all: an FPGA sound core in the cart plays the effects and
-the music. Ran on the console on the PRO (22 Dec 2026) and on the X7 (23 Dec 2026). The code, the core and how to use
+the music - from 25 Dec 2026 the music streamed from the card in stereo at 44,100 Hz while the game runs, for 1.9 % of
+its time. Ran on the console on the PRO (22 and 25 Dec 2026) and on the X7 (23 Dec 2026). The code, the core and how to use
 them: [doom32xsd/](doom32xsd/README.md).
 
 ## Layout
@@ -50,7 +51,7 @@ them: [doom32xsd/](doom32xsd/README.md).
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the X7's registers and rules, the mapper probe, the SD probe, a driver |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no SD card in the Genesis / 32X game mode** (console, a clone) |
-| [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`, with its source and how to use it in another game) |
+| [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the card in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
 | [`medpro/probe/`](medpro/probe) | the console probe (a 32X ROM from the EverDrive menu, no Sega CD): registers, MCU, file, bulk speed and check, FIFO speed and check, the CPUs during a copy |
 
 The plan for every new cart: a probe first (does anything answer from the game side; can a file be opened and read;
