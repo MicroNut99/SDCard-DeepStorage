@@ -114,7 +114,7 @@ Both: Mega EverDrive PRO only (Cyclone IV EP4CE15; not the CORE, not the X serie
 
 **Is the `.rbf` tied to DOOM? No.** It knows nothing of the game: it is the stock mapper plus a sound player that
 takes commands and plays files in two formats (below). Any 32X game on the PRO that keeps the six rules below can use
-the same file; a second game (OpenLara32X_SDFX; in the emulator so far) uses kit 6's music voice with no effects bank
+the same file; a second game (OpenLara32X_SDFX; on the console, 25 Dec 2026) uses kit 6's music voice with no effects bank
 at all. A game written for an older kit should run on a newer one: the commands only grew, kit 6 plays a kit 3 file
 sample for sample as its model does (Verilator), and the game reads the kit number to know what it may ask for - but
 DOOM's kit 3 versions have not been tried on kit 6 on a console. What is fixed: the cart (PRO), the command window at the end of the first 4 MB, and the two memory chips it plays

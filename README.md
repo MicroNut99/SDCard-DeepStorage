@@ -48,8 +48,8 @@ them: [doom32xsd/](doom32xsd/README.md).
 
 OpenLara CD32X (Tomb Raider) the same way: on the Mega EverDrive PRO with no Sega CD, the levels, pictures, movies and
 saves through the cart's MCU, and the music streamed from the card through the same sound core (kit 6: the `.rbf` is
-DOOM's, unchanged - it is not tied to a game); on the X series the card by SPI and the music from a disc. **In the ares
-emulator only so far.** Its source: [MicroNut99/OpenLaraCD32X-REV](https://github.com/MicroNut99/OpenLaraCD32X-REV),
+DOOM's, unchanged - it is not tied to a game); on the X series the card by SPI and the music from a disc. **On the console on the PRO
+(25 Dec 2026: 15-18 ms a second for the music, no sample held); the X series build in the ares emulator only.** Its source: [MicroNut99/OpenLaraCD32X-REV](https://github.com/MicroNut99/OpenLaraCD32X-REV),
 branch `sdcard` (`OpenLaraCD32X/SD.md`).
 
 ## Layout
