@@ -52,7 +52,7 @@ Put the file beside the game's `.32x` on the card. Both have the same name becau
 the new one for their music.
 
 - **Making music tracks from WAV files:** [rbf/MUSIC.md](rbf/MUSIC.md)
-- **The two cores compared, and why they are not tied to a game:** [rbf/](rbf/README.md)
+- **What each core can and cannot do, side by side:** [rbf/](rbf/README.md#what-each-one-can-and-cannot-do)
 - **Using one in your own game, and the source:** [doom32xsd/](doom32xsd/README.md)
 
 ## A game built on it: DOOM32X_SDFX

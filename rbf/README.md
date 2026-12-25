@@ -22,6 +22,25 @@ game reads the SD card without one, and its CD music and sampled effects come fr
 Both have the same file name because the PRO only loads a file called `mega-pro.rbf`. The folder tells them apart; the
 size in bytes does too, once the file is on your card. Kit 6 also plays kit 3's music files.
 
+### What each one can and cannot do
+
+| | NEW: kit 6 | OLD: kit 3 |
+|---|---|---|
+| Play 6 sound effects at once, in stereo, with pitch, distance and room echo | yes | yes |
+| Play music with no Sega CD | yes | yes |
+| Music in stereo | **yes** | **no**, mono only |
+| Music at 44,100 Hz (the full frequency range) | **yes** | **no**, 22,050 Hz: nothing above about 10 kHz |
+| Stream a track from the card while the game runs | **yes** | **no**, the game stops while the whole track is copied in |
+| Tracks of any length | **yes** | **no**, 4 MB a track (about 6 minutes) |
+| Play the other one's music files | yes, kit 3's | **no**, not kit 6's |
+| Uncompressed CD-quality music | **no**, 4-bit ADPCM: a quarter of a CD's data | **no**, 4-bit ADPCM |
+| Play WAV or MP3 files | **no**, convert them first: [MUSIC.md](MUSIC.md) | **no** |
+| Play two music tracks at once | **no** | **no** |
+| Add sound to a game that was not written for it | **no** | **no** |
+| Draw graphics or speed a game up | **no**, sound only | **no**, sound only |
+| Work beside MD+ (a `.cue` by the ROM) | **no**, MD+ blocks the game's access to the card | **no** |
+| Work on the X7 or the CORE | **no** | **no** |
+
 Both ran on the console: kit 3 under DOOM32X_SDFX V11-V15 (22 Dec 2026), kit 6 under DOOM32X_SDFX V18 / V19 and
 OpenLara32X_SDFX V4 (25 Dec 2026).
 
