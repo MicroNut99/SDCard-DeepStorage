@@ -160,6 +160,8 @@ DOOM V18 sent both at full scale: on the console busy scenes crackled. V19 sends
 
 ### The files it plays
 
+(From a WAV, step by step, with tools that need only Python: [../rbf/MUSIC.md](../rbf/MUSIC.md).)
+
 - **`SFXBANK.BIN`** (`fpga/tools/make_sfxbank.py`): 'SB', the count, a table of start and length, then the sounds as
   16-bit mono at 11,025 Hz. The tool reads DOOM's `SOUNDS.WAD`; for another game, write the same layout.
 - **`MUSnn.BIN`** (`fpga/tools/make_music.py <a disc's .cue, or a folder of TrackNN.wav> <folder>`): each audio track

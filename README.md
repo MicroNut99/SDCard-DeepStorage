@@ -13,7 +13,8 @@ are next; until their probe has run on a console, nothing here applies to them.
 **[`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** - put it beside a game's `.32x` on the card. 6 effect voices and
 music **streamed from the SD card in stereo at 44,100 Hz**, through the cart's own audio output, with no Sega CD. It is
 not tied to a game: DOOM32X_SDFX and OpenLara32X_SDFX use the same file. The smaller, older core (mono music at
-22,050 Hz) is kept too: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf). What each does, and why they are not tied to a game: [rbf/](rbf/README.md); how to
+22,050 Hz) is kept too: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf). **Making music tracks for it from WAV files: [rbf/MUSIC.md](rbf/MUSIC.md).**
+What each does, and why they are not tied to a game: [rbf/](rbf/README.md); how to
 use one in your own game, and its source: [doom32xsd/](doom32xsd/README.md).
 
 ## The bar

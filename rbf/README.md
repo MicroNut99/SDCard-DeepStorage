@@ -12,6 +12,11 @@ voices and a music voice, through the cart's own audio output. No Sega CD needed
 Both ran on the console: kit 3 under DOOM32X_SDFX V11-V15 (22 Dec 2026), kit 6 under DOOM32X_SDFX V18 / V19 and
 OpenLara32X_SDFX V4 (25 Dec 2026).
 
+## Making music for it
+
+The core plays its own `MUSnn.BIN` files, not WAV. **[MUSIC.md](MUSIC.md)** shows how to turn a WAV into one (and back,
+to hear it on a computer), with two small tools that need only Python: [`tools/`](tools).
+
 ## Are these cores tied to a game? No
 
 The `.rbf` knows nothing about the game it runs under. It is krikzz's stock mapper with a sound player beside it. The
