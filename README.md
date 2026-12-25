@@ -3,9 +3,18 @@
 **A flash cart's SD card as a game's deep storage**: keep the game's data in files on the card and fetch it while the
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
-**Proven on the console: the Mega EverDrive PRO and the Mega EverDrive X7** (reading).
+**Proven on the console: the Mega EverDrive PRO (reading, and writing a file: a game's saves) and the Mega EverDrive X7**
+(reading).
 **Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the card. The X5 and other third-party carts
 are next; until their probe has run on a console, nothing here applies to them.
+
+## Download: the sound core for the Mega EverDrive PRO
+
+**[`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** - put it beside a game's `.32x` on the card. 6 effect voices and
+music **streamed from the SD card in stereo at 44,100 Hz**, through the cart's own audio output, with no Sega CD. It is
+not tied to a game: DOOM32X_SDFX and OpenLara32X_SDFX use the same file. The smaller, older core (mono music at
+22,050 Hz) is kept too: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf). What each does: [rbf/](rbf/README.md); how to
+use one in your own game, and its source: [doom32xsd/](doom32xsd/README.md).
 
 ## The bar
 
@@ -60,6 +69,7 @@ branch `sdcard` (`OpenLaraCD32X/SD.md`).
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the X7's registers and rules, the mapper probe, the SD probe, a driver |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no SD card in the Genesis / 32X game mode** (console, a clone) |
 | [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the card in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
+| [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit6/mega-pro.rbf` (stereo 44,100 Hz music streamed from the card) and `kit3/mega-pro.rbf` (the smaller one) |
 | [`medpro/probe/`](medpro/probe) | the console probe (a 32X ROM from the EverDrive menu, no Sega CD): registers, MCU, file, bulk speed and check, FIFO speed and check, the CPUs during a copy |
 
 The plan for every new cart: a probe first (does anything answer from the game side; can a file be opened and read;

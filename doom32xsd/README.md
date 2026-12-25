@@ -11,8 +11,8 @@ that are about the SD card and the cart's FPGA, taken from that build as they ar
 | [`src/sd_fs.c`](src/sd_fs.c) | the 68000's SD access: the Mega EverDrive PRO's MCU, and the calls the game makes |
 | [`src/x7_sd.h`](src/x7_sd.h) | the same calls for the Mega EverDrive X7: the card by SPI, FAT32, a cache in the cart's memory |
 | [`src/fx_cmds.c`](src/fx_cmds.c) | the SH2's side of the sound core: effects and music commands |
-| [`fpga/rbf/kit6/mega-pro.rbf`](fpga/rbf/kit6/mega-pro.rbf) | **the sound core for the Mega EverDrive PRO**, built: kit 6 - 6 effect voices, and music streamed from the card in stereo at 44,100 Hz |
-| [`fpga/rbf/kit3/mega-pro.rbf`](fpga/rbf/kit3/mega-pro.rbf) | the smaller core before it, built: kit 3 - the same effects, music mono at 22,050 Hz, a whole track in the cart first |
+| [`rbf/kit6/mega-pro.rbf`](../rbf/kit6/mega-pro.rbf) | **the sound core for the Mega EverDrive PRO**, built: kit 6 - 6 effect voices, and music streamed from the card in stereo at 44,100 Hz |
+| [`rbf/kit3/mega-pro.rbf`](../rbf/kit3/mega-pro.rbf) | the smaller core before it, built: kit 3 - the same effects, music mono at 22,050 Hz, a whole track in the cart first |
 | [`fpga/`](fpga) | the core's source: the C model, the RTL, the mapper wrapper, the Quartus project, the test bench, the tools |
 | [`tools/`](tools) | `make_sd_dir.py` (the folder's listing), `make_x7sav.py` (the X7's empty save file), `rvlint.py` (the build check) |
 
@@ -100,7 +100,7 @@ So a 32X game on the PRO has full sound **with no Sega CD attached**, and the tw
 
 Two builds are here. **Kit 6 is the one to use**; kit 3 is kept for anyone who wants the smaller one.
 
-| | **kit 6** - [`fpga/rbf/kit6/mega-pro.rbf`](fpga/rbf/kit6/mega-pro.rbf) | kit 3 - [`fpga/rbf/kit3/mega-pro.rbf`](fpga/rbf/kit3/mega-pro.rbf) |
+| | **kit 6** - [`rbf/kit6/mega-pro.rbf`](../rbf/kit6/mega-pro.rbf) | kit 3 - [`rbf/kit3/mega-pro.rbf`](../rbf/kit3/mega-pro.rbf) |
 |---|---|---|
 | Music | **stereo, 44,100 Hz, 4-bit IMA ADPCM** (44 KB a second: a quarter of a CD's data), **streamed**: a track of any length plays while it comes from the card | mono, 22,050 Hz, 4-bit IMA ADPCM; the whole track copied into the cart first, 4 MB at most (about 6 minutes) |
 | Also plays | kit 3's files (mono), stereo and 22,050 Hz files, a file copied whole into the cart (beside the bank, or from the chip's start for a game with no bank) | |
@@ -177,7 +177,7 @@ DOOM V18 sent both at full scale: on the console busy scenes crackled. V19 sends
 | `fpga/mapper/` | `map_doomsfx.sv`: krikzz's `map_ssf` with the core beside it; `hub.sv`: his mapper hub with that in the SSF mapper's place |
 | `fpga/sim/` | Verilator: the RTL against the model (0 samples different) |
 | `fpga/quartus/` | the project and `build_doomsfx.bat`: set its two paths (Quartus Lite, your copy of krikzz's `mega-ed-pub/fpga`), run it, and `mega-pro.rbf` is beside it in 5-10 minutes |
-| `fpga/rbf/` | the two built files |
+| [`../rbf/`](../rbf) | the two built files |
 
 It builds inside krikzz's FPGA tree ([krikzz/mega-ed-pub](https://github.com/krikzz/mega-ed-pub), MIT): the `.bat`
 copies these files in and uses his `map_ssf.sv` as it is. For the emulator, the model is in the ares build this
