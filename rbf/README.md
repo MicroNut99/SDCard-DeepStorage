@@ -4,10 +4,23 @@ Put one of these beside your `.32x` on the SD card, with the name `mega-pro.rbf`
 it into its FPGA when the ROM starts. It is krikzz's own SSF mapper, unchanged, with a sound player beside it: 6 effect
 voices and a music voice, through the cart's own audio output. No Sega CD needed.
 
-| | File | Music | Size |
-|---|---|---|---|
-| **kit 6** (use this one) | [`kit6/mega-pro.rbf`](kit6/mega-pro.rbf) - 227,170 bytes, md5 `9486e2775be3ae3af9a3bca51b774f58` | stereo, 44,100 Hz, 4-bit ADPCM, **streamed from the card while the game runs** (any length); also plays everything kit 3 plays | 8,756 logic elements (57 %) |
-| kit 3 (the smaller, older one) | [`kit3/mega-pro.rbf`](kit3/mega-pro.rbf) - 200,863 bytes, md5 `6e26bcf6f6904ef56ffff5c06f6bf2fb` | mono, 22,050 Hz, 4-bit ADPCM, the whole track copied into the cart before it plays (4 MB at most) | about 4,700 logic elements |
+**Both files here are for the Mega EverDrive PRO. Neither is for the X7**: the X series cannot load an `.rbf`. An X7
+game reads the SD card without one, and its CD music and sampled effects come from a Sega CD.
+
+| | **NEW: kit 6** (use this one) | OLD: kit 3 (smaller) |
+|---|---|---|
+| File | [`kit6/mega-pro.rbf`](kit6/mega-pro.rbf) | [`kit3/mega-pro.rbf`](kit3/mega-pro.rbf) |
+| Cart | Mega EverDrive **PRO** | Mega EverDrive **PRO** |
+| Music | **stereo, 44,100 Hz** | mono, 22,050 Hz |
+| How a track plays | **streamed** from the card while the game runs, any length | copied whole into the cart first, 4 MB at most |
+| Effects | 6 voices | 6 voices (the same) |
+| Games | DOOM32X_SDFX V18 and later, OpenLara32X_SDFX V4 | DOOM32X_SDFX V11-V15 |
+| FPGA used | 8,756 logic elements (57 %) | about 4,700 logic elements |
+| Bytes | 227,170 | 200,863 |
+| md5 | `9486e2775be3ae3af9a3bca51b774f58` | `6e26bcf6f6904ef56ffff5c06f6bf2fb` |
+
+Both have the same file name because the PRO only loads a file called `mega-pro.rbf`. The folder tells them apart; the
+size in bytes does too, once the file is on your card. Kit 6 also plays kit 3's music files.
 
 Both ran on the console: kit 3 under DOOM32X_SDFX V11-V15 (22 Dec 2026), kit 6 under DOOM32X_SDFX V18 / V19 and
 OpenLara32X_SDFX V4 (25 Dec 2026).

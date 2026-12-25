@@ -39,12 +39,21 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 
 ## Download: the sound core for the Mega EverDrive PRO
 
-**[`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** - put it beside a game's `.32x` on the card. 6 effect voices and
-music **streamed from the SD card in stereo at 44,100 Hz**, through the cart's own audio output, with no Sega CD. It is
-not tied to a game: DOOM32X_SDFX and OpenLara32X_SDFX use the same file. The smaller, older core (mono music at
-22,050 Hz) is kept too: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf). **Making music tracks for it from WAV files: [rbf/MUSIC.md](rbf/MUSIC.md).**
-What each does, and why they are not tied to a game: [rbf/](rbf/README.md); how to
-use one in your own game, and its source: [doom32xsd/](doom32xsd/README.md).
+**Both files are for the Mega EverDrive PRO. Neither is for the X7**: the X series cannot load an `.rbf`.
+
+| Your cart | File to use | What you get |
+|---|---|---|
+| **Mega EverDrive PRO** | **NEW, use this one: [`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** | 6 effect voices, music in **stereo at 44,100 Hz, streamed** from the SD card. No Sega CD |
+| **Mega EverDrive PRO** | OLD, smaller: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf) | 6 effect voices, music in **mono at 22,050 Hz**, each track loaded before it plays. No Sega CD |
+| **Mega EverDrive X7** | **none** - do not copy an `.rbf` | the game loads from the SD card; CD music and sampled effects need a **Sega CD** |
+
+Put the file beside the game's `.32x` on the card. Both have the same name because the PRO only loads a file called
+`mega-pro.rbf`: the folder (`kit6`, `kit3`) tells them apart. DOOM32X_SDFX V18 and later and OpenLara32X_SDFX V4 need
+the new one for their music.
+
+- **Making music tracks from WAV files:** [rbf/MUSIC.md](rbf/MUSIC.md)
+- **The two cores compared, and why they are not tied to a game:** [rbf/](rbf/README.md)
+- **Using one in your own game, and the source:** [doom32xsd/](doom32xsd/README.md)
 
 ## A game built on it: DOOM32X_SDFX
 
