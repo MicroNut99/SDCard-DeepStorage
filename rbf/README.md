@@ -12,8 +12,34 @@ voices and a music voice, through the cart's own audio output. No Sega CD needed
 Both ran on the console: kit 3 under DOOM32X_SDFX V11-V15 (22 Dec 2026), kit 6 under DOOM32X_SDFX V18 / V19 and
 OpenLara32X_SDFX V4 (25 Dec 2026).
 
-**They are not tied to a game.** The core takes commands and plays files in two formats; any 32X game on the PRO that
-keeps its few rules can use the same file. The rules, the commands, the file formats, the source and how to build it:
+## Are these cores tied to a game? No
+
+The `.rbf` knows nothing about the game it runs under. It is krikzz's stock mapper with a sound player beside it. The
+player takes a small set of commands (play this sound on this voice, start the music, set a volume) and plays files in
+two formats: a bank of sound effects and a music track. DOOM32X_SDFX and OpenLara32X_SDFX use the very same file:
+OpenLara ran on the console with the `.rbf` built for DOOM, no rebuild.
+
+What it is tied to:
+
+- **The cart.** The Mega EverDrive PRO only. It is built for that cart's FPGA chip, so it does not work on the X7 or
+  the CORE.
+- **A few rules the game must keep.** The ROM leaves its last 1 KB below 4 MB free (cart `0x3FFC00-0x3FFFFF`): that is
+  where the core listens for commands and answers with its status. The game leaves the memory the core plays from
+  alone (the cart's second memory chip for the effects' bank, its small SRAM chip for the music stream).
+- **The file formats.** Sounds and music are converted with the tools in
+  [`../doom32xsd/fpga/tools/`](../doom32xsd/fpga/tools).
+
+So any 32X game on the PRO can use it, but the game has to be written to talk to it. Dropping the `.rbf` beside an
+unmodified game does nothing: that game never sends it a command.
+
+Across versions: a game written for the older core should work on the newer one, because the newer one only adds
+commands, and the game reads the kit number to know what it may ask for. That is checked in simulation (kit 6 plays a
+kit 3 file sample for sample as its model does); DOOM's kit 3 versions have not been tried on kit 6 on a console.
+
+This is about these sound cores. An FPGA core that draws a game's picture, or runs its machine, is another matter: such
+a core is built around one game.
+
+The rules in full, the commands, the file formats, the source and how to build it:
 [../doom32xsd/README.md](../doom32xsd/README.md#the-sound-core-mega-prorbf).
 
 Mega EverDrive PRO only (not the CORE, not the X series). MIT; krikzz's mapper tree is MIT
