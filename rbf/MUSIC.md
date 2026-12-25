@@ -76,7 +76,18 @@ plays.
 - A WAV whose left and right sides are the same is written as mono, at half the size.
 - A 22,050 Hz WAV is accepted too and gives a file half the size again, with nothing above 10 kHz.
 
-These files need the **kit 6** core ([`kit6/mega-pro.rbf`](kit6/mega-pro.rbf)). The older kit 3 core plays only mono
+## For the older core (kit 3)
+
+Kit 3 plays only **mono, 22,050 Hz** tracks of at most 4 MB (6 minutes 20 seconds). In Audacity: *Tracks > Mix > Mix
+Stereo Down to Mono*, set the project rate to **22050**, export as 16-bit WAV, and convert it with the same command.
+The tool must print `mono, 22050 Hz`. Kit 6 plays these files too.
+
+| Core | WAV to give the tool | The .BIN's bit rate |
+|---|---|---|
+| **kit 6** (new) | stereo, 44,100 Hz, 16-bit | 353 kbit/s |
+| kit 3 (old) | mono, 22,050 Hz, 16-bit | 88 kbit/s |
+
+Files made from a stereo or 44,100 Hz WAV need the **kit 6** core ([`kit6/mega-pro.rbf`](kit6/mega-pro.rbf)). The older kit 3 core plays only mono
 22,050 Hz files that fit in 4 MB.
 
 ## If it says no

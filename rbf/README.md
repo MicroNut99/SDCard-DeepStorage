@@ -22,6 +22,22 @@ game reads the SD card without one, and its CD music and sampled effects come fr
 Both have the same file name because the PRO only loads a file called `mega-pro.rbf`. The folder tells them apart; the
 size in bytes does too, once the file is on your card. Kit 6 also plays kit 3's music files.
 
+### Speed and bit rate of the music
+
+| | NEW: kit 6 | OLD: kit 3 | an audio CD, to compare |
+|---|---|---|---|
+| Sample rate | **44,100 Hz** | 22,050 Hz | 44,100 Hz |
+| Channels | **stereo** | mono | stereo |
+| Bits a sample | 4 (IMA ADPCM) | 4 (IMA ADPCM) | 16 |
+| **Bit rate** | **353 kbit/s** | **88 kbit/s** | 1,411 kbit/s |
+| Read from the card | 44 KB a second, while it plays | the whole track before it plays | - |
+| On the card, a minute | 2.6 MB | 0.7 MB | 10.6 MB |
+| Game time it takes, on the console | 1.5-1.9 % (15-19 ms a second) | none while it plays; the game stops for the load first | - |
+
+The sound effects are the same on both: 16-bit, 11,025 Hz, mono sounds placed left to right by the core.
+
+**The music must be made into `MUSnn.BIN` files first. Step by step, from a WAV: [MUSIC.md](MUSIC.md).**
+
 ### What each one can and cannot do
 
 | | NEW: kit 6 | OLD: kit 3 |

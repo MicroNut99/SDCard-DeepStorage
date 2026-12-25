@@ -41,17 +41,20 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 
 **Both files are for the Mega EverDrive PRO. Neither is for the X7**: the X series cannot load an `.rbf`.
 
-| Your cart | File to use | What you get |
-|---|---|---|
-| **Mega EverDrive PRO** | **NEW, use this one: [`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** | 6 effect voices, music in **stereo at 44,100 Hz, streamed** from the SD card. No Sega CD |
-| **Mega EverDrive PRO** | OLD, smaller: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf) | 6 effect voices, music in **mono at 22,050 Hz**, each track loaded before it plays. No Sega CD |
-| **Mega EverDrive X7** | **none** - do not copy an `.rbf` | the game loads from the SD card; CD music and sampled effects need a **Sega CD** |
+| Your cart | File to use | Music speed and bit rate | What you get |
+|---|---|---|---|
+| **Mega EverDrive PRO** | **NEW, use this one: [`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** | **44,100 Hz stereo, 353 kbit/s** (4-bit ADPCM) | 6 effect voices, music **streamed** from the SD card while you play. No Sega CD |
+| **Mega EverDrive PRO** | OLD, smaller: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf) | 22,050 Hz mono, 88 kbit/s (4-bit ADPCM) | 6 effect voices, each music track loaded before it plays. No Sega CD |
+| **Mega EverDrive X7** | **none** - do not copy an `.rbf` | - | the game loads from the SD card; CD music and sampled effects need a **Sega CD** |
+
+(An audio CD is 44,100 Hz stereo at 1,411 kbit/s.)
+
+**The music is `.BIN` files, not WAV. How to make them from your WAVs, step by step: [rbf/MUSIC.md](rbf/MUSIC.md).**
 
 Put the file beside the game's `.32x` on the card. Both have the same name because the PRO only loads a file called
 `mega-pro.rbf`: the folder (`kit6`, `kit3`) tells them apart. DOOM32X_SDFX V18 and later and OpenLara32X_SDFX V4 need
 the new one for their music.
 
-- **Making music tracks from WAV files:** [rbf/MUSIC.md](rbf/MUSIC.md)
 - **What each core can and cannot do, side by side:** [rbf/](rbf/README.md#what-each-one-can-and-cannot-do)
 - **Using one in your own game, and the source:** [doom32xsd/](doom32xsd/README.md)
 
