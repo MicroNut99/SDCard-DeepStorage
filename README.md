@@ -37,7 +37,7 @@ the data right every time, and without stopping the game for longer than a CD re
 The rules that come with it are in [medpro/README.md](medpro/README.md): the MCU's registers need RV = 1 on a 32X, the
 CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and so on.
 
-## Download: the sound core for the Mega EverDrive PRO
+## A sound core for the Mega EverDrive PRO
 
 **Both files are for the Mega EverDrive PRO. Neither is for the X7**: the X series cannot load an `.rbf`.
 
