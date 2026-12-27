@@ -35,7 +35,7 @@ V20's.
 | Compression noise, under the music | **46-57 dB** | 28-34 dB | 28-34 dB | - |
 | Read from the card | 88 KB a second, while it plays | 44 KB a second, while it plays | the whole track before it plays | - |
 | On the card, a minute | 5.3 MB | 2.6 MB | 0.7 MB | 10.6 MB |
-| Game time it takes | **3.7-3.8 % on the console** (36.8-37.7 ms a second, DOOM32X_SDFX V20; no sample held) | 1.5-1.9 % on the console (15-19 ms a second) | none while it plays; the game stops for the load first | - |
+| Game time it takes | **3.4-3.9 % on the console** (DOOM32X_SDFX V20: 36.8-37.7 ms a second; OpenLara32X_SDFX V5: 34-39; no sample held) | 1.5-1.9 % on the console (15-19 ms a second) | none while it plays; the game stops for the load first | - |
 
 The noise figures are measured on four music tracks (two loud, two quiet): kit 7's 8-bit codes leave 19 to 22 dB less
 noise than the 4-bit ones - about a tenth of it.
@@ -67,7 +67,7 @@ The sound effects are the same on all three: 16-bit, 11,025 Hz, mono sounds plac
 
 All three ran on the console: kit 3 under DOOM32X_SDFX V11-V15 (22 Dec 2026), kit 6 under DOOM32X_SDFX V18 / V19 and
 OpenLara32X_SDFX V4 (25 Dec 2026), kit 7 under DOOM32X_SDFX V20 (27 Dec 2026: "The new 8bit rbf works"; 36.8 and 37.7 ms a second for the music in two
-levels, 0 samples held - the emulator had said 38).
+levels, 0 samples held - the emulator had said 38) and OpenLara32X_SDFX V5 (27 Dec 2026: 34-39 ms a second, 0 held).
 
 ## Making music for it
 
