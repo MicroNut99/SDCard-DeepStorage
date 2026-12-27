@@ -103,8 +103,8 @@ Three builds are in [`../rbf/`](../rbf/README.md), compared there side by side: 
 bits a sample, 706 kbit/s; DOOM32X_SDFX V20; 11,826 logic elements, md5 `b7ae805f086fd30e15fbb2bd1fc0f710`; on the
 console 27 Dec 2026), kit 6 and kit 3. `fpga/` here is kit 7's source. The table below is kit 6 against kit 3; kit 7
 is kit 6 with the 8-bit codes (`fpga/model/doomsfx.h` `SFX_MUSIC_8BIT`: 19-22 dB less noise on the tracks measured),
-a queue of 256 words filled 4 a sample, and twice the data: 88 KB a second, 31-38 ms a second of the game's time in
-the emulator (not measured on the console yet).
+a queue of 256 words filled 4 a sample, and twice the data: 88 KB a second, and 36.8-37.7 ms a second of the game's time
+on the console (3.7 %; the emulator had said 38), with no sample held.
 
 | | **kit 6** - [`rbf/kit6/mega-pro.rbf`](../rbf/kit6/mega-pro.rbf) | kit 3 - [`rbf/kit3/mega-pro.rbf`](../rbf/kit3/mega-pro.rbf) |
 |---|---|---|
