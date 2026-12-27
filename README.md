@@ -39,11 +39,12 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 
 ## A sound core for the Mega EverDrive PRO
 
-**Both files are for the Mega EverDrive PRO. Neither is for the X7**: the X series cannot load an `.rbf`.
+**All three files are for the Mega EverDrive PRO. None is for the X7**: the X series cannot load an `.rbf`.
 
 | Your cart | File to use | Music speed and bit rate | What you get |
 |---|---|---|---|
-| **Mega EverDrive PRO** | **NEW, use this one: [`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf)** | **44,100 Hz stereo, 353 kbit/s** (4-bit ADPCM) | 6 effect voices, music **streamed** from the SD card while you play. No Sega CD |
+| **Mega EverDrive PRO** | **NEWEST, best sound: [`rbf/kit7/mega-pro.rbf`](rbf/kit7/mega-pro.rbf)** | **44,100 Hz stereo, 706 kbit/s** (8-bit ADPCM) | 6 effect voices, music **streamed** from the SD card while you play, with a tenth of the 4-bit core's compression noise. No Sega CD |
+| **Mega EverDrive PRO** | [`rbf/kit6/mega-pro.rbf`](rbf/kit6/mega-pro.rbf): half the data, half the game time | 44,100 Hz stereo, 353 kbit/s (4-bit ADPCM) | 6 effect voices, music **streamed** from the SD card while you play. No Sega CD |
 | **Mega EverDrive PRO** | OLD, smaller: [`rbf/kit3/mega-pro.rbf`](rbf/kit3/mega-pro.rbf) | 22,050 Hz mono, 88 kbit/s (4-bit ADPCM) | 6 effect voices, each music track loaded before it plays. No Sega CD |
 | **Mega EverDrive X7** | **none** - do not copy an `.rbf` | - | the game loads from the SD card; CD music and sampled effects need a **Sega CD** |
 
@@ -51,9 +52,10 @@ CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and 
 
 **The music is `.BIN` files, not WAV. How to make them from your WAVs, step by step: [rbf/MUSIC.md](rbf/MUSIC.md).**
 
-Put the file beside the game's `.32x` on the card. Both have the same name because the PRO only loads a file called
-`mega-pro.rbf`: the folder (`kit6`, `kit3`) tells them apart. DOOM32X_SDFX V18 and later and OpenLara32X_SDFX V4 need
-the new one for their music.
+Put the file beside the game's `.32x` on the card. All have the same name because the PRO only loads a file called
+`mega-pro.rbf`: the folder (`kit7`, `kit6`, `kit3`) tells them apart. A game needs the core it was built for:
+DOOM32X_SDFX V20 and OpenLara32X_SDFX V5 need kit 7 and its 8-bit music files; DOOM32X_SDFX V18 / V19 and OpenLara32X_SDFX V4 need
+kit 6 and its 4-bit files.
 
 - **What each core can and cannot do, side by side:** [rbf/](rbf/README.md#what-each-one-can-and-cannot-do)
 - **Using one in your own game, and the source:** [doom32xsd/](doom32xsd/README.md)
@@ -82,7 +84,7 @@ branch `sdcard` (`OpenLaraCD32X/SD.md`).
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the X7's registers and rules, the mapper probe, the SD probe, a driver |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no SD card in the Genesis / 32X game mode** (console, a clone) |
 | [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the card in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
-| [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit6/mega-pro.rbf` (stereo 44,100 Hz music streamed from the card) and `kit3/mega-pro.rbf` (the smaller one) |
+| [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit7/mega-pro.rbf` (stereo 44,100 Hz music at 8 bits a sample, streamed from the card), `kit6/mega-pro.rbf` (the same at 4 bits) and `kit3/mega-pro.rbf` (the smallest) |
 | [`medpro/probe/`](medpro/probe) | the console probe (a 32X ROM from the EverDrive menu, no Sega CD): registers, MCU, file, bulk speed and check, FIFO speed and check, the CPUs during a copy |
 
 The plan for every new cart: a probe first (does anything answer from the game side; can a file be opened and read;

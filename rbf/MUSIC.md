@@ -26,10 +26,16 @@ Open a Command Prompt (Windows: press Start, type `cmd`, Enter) in the folder wi
 python wav_to_mus.py "C:\Music\my song.wav" MUS02.BIN
 ```
 
+That makes an **8-bit** file, for the newest core (kit 7). For the kit 6 core add `--4bit`:
+
+```
+python wav_to_mus.py --4bit "C:\Music\my song.wav" MUS02.BIN
+```
+
 It prints what it made:
 
 ```
-my song.wav -> MUS02.BIN: 3:12, stereo, 44100 Hz, 8.1 MB
+my song.wav -> MUS02.BIN: 3:12, stereo, 44100 Hz, 8-bit (kit 7), 16.2 MB
 ```
 
 (On macOS and Linux the command is `python3` instead of `python`.)
@@ -67,9 +73,11 @@ plays.
 ## How it sounds, and how big it is
 
 - **Stereo, 44,100 Hz**: the full frequency range of the WAV.
-- **4 bits a sample** (IMA ADPCM) where a WAV has 16: a quarter of the WAV's size. The cost is a faint noise under the
-  music - hard to hear in loud passages, it can show in very quiet ones and long fades.
-- **Size**: about **2.6 MB a minute** in stereo, half that in mono. An hour of music is about 160 MB on the card.
+- **8 bits a sample** (kit 7) where a WAV has 16: half of the WAV's size. A faint noise is left under the music, 46
+  to 57 dB below it on the tracks measured: you should not hear it.
+- **4 bits a sample** (`--4bit`, kit 6): a quarter of the WAV's size. Its noise is about ten times kit 7's: hard to
+  hear in loud passages, it can show in very quiet ones and long fades. It takes half the game time of the 8-bit files.
+- **Size**: 8-bit about **5.3 MB a minute** in stereo, 4-bit about 2.6 MB; half that in mono.
 - **Length**: any. The track is streamed from the card while the game plays.
 - **Loops**: the game says whether a track loops. A loop goes from the file's end straight back to its start, so cut the
   WAV where it should loop before you convert it.
@@ -78,16 +86,18 @@ plays.
 
 ## For the older core (kit 3)
 
-Kit 3 plays only **mono, 22,050 Hz** tracks of at most 4 MB (6 minutes 20 seconds). In Audacity: *Tracks > Mix > Mix
-Stereo Down to Mono*, set the project rate to **22050**, export as 16-bit WAV, and convert it with the same command.
-The tool must print `mono, 22050 Hz`. Kit 6 plays these files too.
+Kit 3 plays only **mono, 22,050 Hz, 4-bit** tracks of at most 4 MB (6 minutes 20 seconds). In Audacity: *Tracks > Mix > Mix
+Stereo Down to Mono*, set the project rate to **22050**, export as 16-bit WAV, and convert it with `--4bit`.
+The tool must print `mono, 22050 Hz, 4-bit`. Kit 6 and kit 7 play these files too.
 
-| Core | WAV to give the tool | The .BIN's bit rate |
-|---|---|---|
-| **kit 6** (new) | stereo, 44,100 Hz, 16-bit | 353 kbit/s |
-| kit 3 (old) | mono, 22,050 Hz, 16-bit | 88 kbit/s |
+| Core | WAV to give the tool | The command | The .BIN's bit rate |
+|---|---|---|---|
+| **kit 7** (newest) | stereo, 44,100 Hz, 16-bit | `wav_to_mus.py` | 706 kbit/s |
+| kit 6 | stereo, 44,100 Hz, 16-bit | `wav_to_mus.py --4bit` | 353 kbit/s |
+| kit 3 (old) | mono, 22,050 Hz, 16-bit | `wav_to_mus.py --4bit` | 88 kbit/s |
 
-Files made from a stereo or 44,100 Hz WAV need the **kit 6** core ([`kit6/mega-pro.rbf`](kit6/mega-pro.rbf)). The older kit 3 core plays only mono
+An 8-bit file needs the **kit 7** core ([`kit7/mega-pro.rbf`](kit7/mega-pro.rbf)): on an older core it is noise.
+A 4-bit file made from a stereo or 44,100 Hz WAV needs the kit 6 core ([`kit6/mega-pro.rbf`](kit6/mega-pro.rbf)) or kit 7. The older kit 3 core plays only mono
 22,050 Hz files that fit in 4 MB.
 
 ## If it says no

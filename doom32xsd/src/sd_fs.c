@@ -767,7 +767,10 @@ static uint16_t sd_stream_open(uint32_t track, int loop)
     if (r || h[0] != 0x4D || h[1] != 0x55)
         return 0;
     len = (uint32_t)h[4] << 24 | (uint32_t)h[5] << 16 | (uint32_t)h[6] << 8 | h[7];
-    words = (h[3] & 1) ? (len + 1) >> 1 : (len + 3) >> 2;      /* a word: two stereo frames, or four mono samples */
+    if (h[3] & 4)                       /* V20, kit 7: 8-bit codes - a word is a stereo frame, or two mono samples */
+        words = (h[3] & 1) ? len : (len + 1) >> 1;
+    else
+        words = (h[3] & 1) ? (len + 1) >> 1 : (len + 3) >> 2;  /* a word: two stereo frames, or four mono samples */
     if (!words)
         return 0;
     ms_end = 8 + (words << 1);

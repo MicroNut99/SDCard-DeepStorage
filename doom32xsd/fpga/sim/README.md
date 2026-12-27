@@ -18,3 +18,10 @@ the ring's place (word 8) too.
 different** in each - a 44,100 Hz stereo file streamed for 8 s (269 pieces, 5 starts; the same with `STARVE`), the same
 file beside the bank (4 s), kit 5's 22,050 Hz file streamed with `MUSMORE` (399 pieces, 14 starts); status words equal,
 word 9 too.
+
+26 Dec 2026, kit 7 (8-bit codes: the header's word 1 bit 2; the queue 256 words, 4 a sample; `BUSY=<samples>`: how long
+the MCU has the chip a piece): **0 samples different** in each - an 8-bit stereo file streamed (BUSY=80, 5 s; BUSY=140
+with bursts; BUSY=330 with `STARVE`, 6 s), an 8-bit mono file streamed with `MUSMORE` (962 pieces, 19 starts) and from
+the chip's start (`low`), an 8-bit stereo file beside the bank, kit 6's 4-bit stereo file streamed with bursts, kit
+3's mono 22,050 Hz file; status words equal. (The bench feeds its first pieces after MUSIC, one behind the other, so it
+counts samples held at a track's start; the games fill the ring before MUSIC.)

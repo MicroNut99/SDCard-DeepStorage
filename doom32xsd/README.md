@@ -11,7 +11,8 @@ that are about the SD card and the cart's FPGA, taken from that build as they ar
 | [`src/sd_fs.c`](src/sd_fs.c) | the 68000's SD access: the Mega EverDrive PRO's MCU, and the calls the game makes |
 | [`src/x7_sd.h`](src/x7_sd.h) | the same calls for the Mega EverDrive X7: the card by SPI, FAT32, a cache in the cart's memory |
 | [`src/fx_cmds.c`](src/fx_cmds.c) | the SH2's side of the sound core: effects and music commands |
-| [`rbf/kit6/mega-pro.rbf`](../rbf/kit6/mega-pro.rbf) | **the sound core for the Mega EverDrive PRO**, built: kit 6 - 6 effect voices, and music streamed from the card in stereo at 44,100 Hz |
+| [`rbf/kit7/mega-pro.rbf`](../rbf/kit7/mega-pro.rbf) | **the sound core for the Mega EverDrive PRO**, built: kit 7 - 6 effect voices, and music streamed from the card in stereo at 44,100 Hz, 8 bits a sample |
+| [`rbf/kit6/mega-pro.rbf`](../rbf/kit6/mega-pro.rbf) | the core before it, built: kit 6 - the same with 4 bits a sample (half the data, half the game time) |
 | [`rbf/kit3/mega-pro.rbf`](../rbf/kit3/mega-pro.rbf) | the smaller core before it, built: kit 3 - the same effects, music mono at 22,050 Hz, a whole track in the cart first |
 | [`fpga/`](fpga) | the core's source: the C model, the RTL, the mapper wrapper, the Quartus project, the test bench, the tools |
 | [`tools/`](tools) | `make_sd_dir.py` (the folder's listing), `make_x7sav.py` (the X7's empty save file), `rvlint.py` (the build check) |
@@ -98,7 +99,12 @@ and the core adds, through the cart's own audio output (the one MD+ uses):
 
 So a 32X game on the PRO has full sound **with no Sega CD attached**, and the two SH2s spend nothing on mixing.
 
-Two builds are here. **Kit 6 is the one to use**; kit 3 is kept for anyone who wants the smaller one.
+Three builds are in [`../rbf/`](../rbf/README.md), compared there side by side: **kit 7** (the newest: the music at 8
+bits a sample, 706 kbit/s; DOOM32X_SDFX V20; 11,826 logic elements, md5 `b7ae805f086fd30e15fbb2bd1fc0f710`; on the
+console 27 Dec 2026), kit 6 and kit 3. `fpga/` here is kit 7's source. The table below is kit 6 against kit 3; kit 7
+is kit 6 with the 8-bit codes (`fpga/model/doomsfx.h` `SFX_MUSIC_8BIT`: 19-22 dB less noise on the tracks measured),
+a queue of 256 words filled 4 a sample, and twice the data: 88 KB a second, 31-38 ms a second of the game's time in
+the emulator (not measured on the console yet).
 
 | | **kit 6** - [`rbf/kit6/mega-pro.rbf`](../rbf/kit6/mega-pro.rbf) | kit 3 - [`rbf/kit3/mega-pro.rbf`](../rbf/kit3/mega-pro.rbf) |
 |---|---|---|
@@ -107,7 +113,7 @@ Two builds are here. **Kit 6 is the one to use**; kit 3 is kept for anyone who w
 | What the music costs the game | 19 ms a second on the console (1.9 %): both SH2s wait while the MCU copies each 8 KB piece | nothing while it plays; the game stops for the whole copy before it (about a second for 4 MB) |
 | File | 227,170 bytes, md5 `9486e2775be3ae3af9a3bca51b774f58`. DOOM32X_SDFX V18, V19 | 200,863 bytes, md5 `6e26bcf6f6904ef56ffff5c06f6bf2fb`. DOOM32X_SDFX V11-V15 |
 | Size (Quartus Lite 25.1) | 8,756 logic elements (57 %), 376,832 memory bits (73 %), every slack positive (the tightest 0.150 ns) | 4,706 logic elements (31 %) for kit 2b; kit 3 adds the music voice |
-| Source | `fpga/` here | this repository's history: commit `e220095`, `doom32xsd/fpga/` |
+| Source | this repository's history (the commit before kit 7's) | this repository's history: commit `e220095`, `doom32xsd/fpga/` |
 
 Both: Mega EverDrive PRO only (Cyclone IV EP4CE15; not the CORE, not the X series). MIT; krikzz's mapper tree is MIT
 ([LICENSE-krikzz.md](LICENSE-krikzz.md)).
@@ -126,7 +132,7 @@ from.
 2. **Keep the end of your ROM free.** The core answers reads of cart `0x3FFE00-0x3FFFFF` (its status), and reads of
    `0x3FFC00-0x3FFDFF` are its commands. A 4 MB ROM must end below `0x3FFC00`.
 3. **Leave the cart's second memory chip to the core** (banks 16-31, cart `0x800000` on). Your game maps none of it.
-4. **Ask if the core is there**: status word 0 (`0x3FFE00`) reads `0x5346` ('SF'), word 1 the kit (3 or 6). Without the
+4. **Ask if the core is there**: status word 0 (`0x3FFE00`) reads `0x5346` ('SF'), word 1 the kit (3, 6 or 7). Without the
    `.rbf` those addresses read the cart's memory.
 5. **Load the sounds**: the 68000 has the MCU copy `SFXBANK.BIN` to cart `0x800000` (2 MB at most), with the bulk copy
    (`sd_fs.c` `ram_tomem`). **Music, kit 6: streamed** - the 68000 has the MCU copy the track 8 KB at a time into the
@@ -166,7 +172,8 @@ DOOM V18 sent both at full scale: on the console busy scenes crackled. V19 sends
   16-bit mono at 11,025 Hz. The tool reads DOOM's `SOUNDS.WAD`; for another game, write the same layout.
 - **`MUSnn.BIN`** (`fpga/tools/make_music.py <a disc's .cue, or a folder of TrackNN.wav> <folder>`): each audio track
   as IMA ADPCM, 4 bits a sample - 'MU', a flags word (bit 0 stereo, bit 1 44,100 Hz), the count of frames, then a byte
-  a stereo frame (the left sample's nibble high) or a byte for two mono samples. Kit 6: stereo at 44,100 Hz, the whole
+  a stereo frame (the left sample's nibble high) or a byte for two mono samples. Kit 7: 8-bit codes (flags bit 2), a
+  byte a sample, left then right - what the tool writes now (`--4bit`: kit 6's files). Kit 6: stereo at 44,100 Hz, the whole
   track (`--22k`: 22,050 Hz, half the size, nothing above 10 kHz). Kit 3 plays mono 22,050 Hz files only (the tool as
   it was in commit `e220095`).
 
@@ -183,7 +190,7 @@ DOOM V18 sent both at full scale: on the console busy scenes crackled. V19 sends
 
 It builds inside krikzz's FPGA tree ([krikzz/mega-ed-pub](https://github.com/krikzz/mega-ed-pub), MIT): the `.bat`
 copies these files in and uses his `map_ssf.sv` as it is. For the emulator, the model is in the ares build this
-project tests with ([MicroNut99/ares_android](https://github.com/MicroNut99/ares_android), branch `doomsfx-kit6`; kit 3: `doomsfx`).
+project tests with ([MicroNut99/ares_android](https://github.com/MicroNut99/ares_android), `main` has kit 6; kit 7: branch `doomsfx-kit7`).
 
 ## Building these files into a game
 

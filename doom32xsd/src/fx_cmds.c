@@ -83,7 +83,7 @@ static void fx_music_on(int vol, int loop) { fx_b(0xD0); fx_b(vol & 127); fx_b(l
 static void fx_music_vol(int vol) { fx_b(0xF0); fx_b(vol & 127); }
 static int  fx_music_playing(void) { return fx_kit >= 3 && (fx_status() & 0x100) != 0; }
 
-/* ---- the music voice STREAMED (kit 5 on; kit 6: 44,100 Hz files) - DOOM32X_SDFX V19 -----------------------------
+/* ---- the music voice STREAMED (kit 5 on; kit 6: 44,100 Hz files; kit 7: 8-bit files) - DOOM32X_SDFX V20 -----------------------------
    The track is not copied into the cart first. The 68000 has the MCU copy it, 8 KB at a time, into the cart's 512 KB
    SRAM chip (the MCU's address 0x1000000; krikzz's mapper does not use that chip) as a ring: src/sd_fs.c
    sd_stream_open (the header and the first 384 KB) and sd_stream_piece (the next piece; at the file's end a looping
@@ -121,8 +121,12 @@ static int fx_stream_feed(void)
     fx_strm_used += (unsigned)(uint16_t)(rp - fx_strm_rp) << 3;     /* (ring words / 4 -> bytes) */
     fx_strm_rp = rp;
     if ((int)(fx_strm_fed - fx_strm_used) < 0) return 1;
-    if (fx_strm_fed - fx_strm_used > 0x80000 - 0x8000) return 0;    /* the ring is full */
-    n = game_stream_piece();
-    fx_strm_fed += n;
+    /* (an 8-bit stereo 44,100 Hz track is 88 KB a second, 11 pieces: two a call while less than 256 KB is ahead) */
+    for (int k = 0; k < (fx_strm_fed - fx_strm_used < 0x40000 ? 2 : 1); k++) {
+        if (fx_strm_fed - fx_strm_used > 0x80000 - 0x8000) return 0;    /* the ring is full */
+        n = game_stream_piece();
+        if (!n) return 0;
+        fx_strm_fed += n;
+    }
     return 0;
 }

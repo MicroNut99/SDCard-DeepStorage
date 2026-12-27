@@ -4,6 +4,8 @@ MUSnn.BIN (nn: the track's number on the disc, as the game asks for it) for the 
 
 Kit 5 (V16): STEREO, the whole track - the core plays the file as a stream, so there is no 4 MB limit any more.
 Kit 6 (V18): 44,100 Hz, the disc's own rate - every sample of the track, nothing filtered away (word 1 bit 1).
+Kit 7 (V20): 8 bits a sample (word 1 bit 2; model/doomsfx.h SFX_MUSIC_8BIT) - a stereo frame is two bytes, left then
+right; twice kit 6's size, the error 19-22 dB lower.  --4bit: kit 6's files (IMA, a byte a stereo frame).
 --22k: 22,050 Hz as V17's files (a 95-tap windowed-sinc low-pass at 10 kHz, then every other sample).  IMA ADPCM (tools/ima_enc.c, compiled
 here with cc: the model's decoder inside the encoder), a decoder a side.  The header of model/doomsfx.h: 'MU', word 1
 = 1 (stereo), the count of frames; then a byte a frame - the left sample's nibble high, the right one's low.  Padded
@@ -27,7 +29,8 @@ def tracks(cue):
 
 def main():
     half = '--22k' in sys.argv
-    args = [a for a in sys.argv[1:] if a != '--22k']
+    four = '--4bit' in sys.argv
+    args = [a for a in sys.argv[1:] if a not in ('--22k', '--4bit')]
     cue, out = args[0], args[1]
     os.makedirs(out, exist_ok=True)
     enc = os.path.join(tempfile.gettempdir(), 'doomsfx_ima_enc')
@@ -70,18 +73,24 @@ def main():
             for x in sides:
                 y = np.convolve(x, h, mode='same')[::2] if half else x
                 y = np.clip(np.round(y), -32768, 32767).astype('<i2')
+                if not four:
+                    nibs.append(np.frombuffer(subprocess.run([enc, '8'], input=y.tobytes(), stdout=subprocess.PIPE, check=True).stdout, np.uint8)[:len(y)])
+                    continue
                 b = np.frombuffer(subprocess.run([enc], input=y.tobytes(), stdout=subprocess.PIPE, check=True).stdout, np.uint8)
                 nibs.append(np.stack([b >> 4, b & 15], axis=1).reshape(-1)[:len(y)])
-            if len(sides) == 2:
+            if not four:                        # 8-bit: left, right, left ... (a mono file: its bytes), to a whole word
+                body = (np.stack(nibs, axis=1).reshape(-1) if len(sides) == 2 else nibs[0]).astype(np.uint8).tobytes()
+                body += bytes(len(body) & 1)
+            elif len(sides) == 2:
                 body = ((nibs[0] << 4) | nibs[1]).astype(np.uint8).tobytes()
             else:
                 m = np.concatenate([nibs[0], np.zeros(len(nibs[0]) & 1, np.uint8)])
                 body = ((m[0::2] << 4) | m[1::2]).astype(np.uint8).tobytes()
-            data = struct.pack('>HHI', 0x4D55, (1 if len(sides) == 2 else 0) | (0 if half else 2), len(y)) + body
+            data = struct.pack('>HHI', 0x4D55, (1 if len(sides) == 2 else 0) | (0 if half else 2) | (0 if four else 4), len(y)) + body
             data += bytes(-len(data) % 4096)
             open(os.path.join(out, 'MUS%02d.BIN' % num), 'wb').write(data)
             made += 1
-            print('MUS%02d.BIN: %.1f s, %d bytes, %s, %s Hz' % (num, len(y) / (22050 if half else 44100), len(data), 'stereo' if len(sides) == 2 else 'mono', '22,050' if half else '44,100'))
+            print('MUS%02d.BIN: %.1f s, %d bytes, %s, %s Hz, %s' % (num, len(y) / (22050 if half else 44100), len(data), 'stereo' if len(sides) == 2 else 'mono', '22,050' if half else '44,100', '4-bit' if four else '8-bit'))
     print('make_music: %d tracks' % made)
 
 
