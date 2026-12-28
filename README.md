@@ -112,7 +112,8 @@ console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`
 
 ## Not known yet
 
-- Writing to the sdcard (`CMD_F_FWR` / `CMD_F_FWR_MEM`): saves larger than the Pro's save bank.
+- Writing to the sdcard by a bulk copy from cart memory (`CMD_F_FWR_MEM`), and making or growing a file from a game.
+  (Writing into a file that is already there, `CMD_F_FWR`, is proven: a game's saves, 25 Dec 2026.)
 - One console, one sdcard, one EverDrive firmware so far (the one that does not answer `CMD_ROM_PATH`, 0x31).
 - A core that shares the PSRAM between the MCU and the CPUs (krikzz's MegaColor player does): copies while the CPUs
   keep reading the cart.
@@ -193,6 +194,10 @@ other does not.
 
 **Stated here, not in krikzz's repositories:**
 
+- **Writing to the sdcard from a running game, seen on a console**: a 32X game's saves written into a file on the
+  sdcard and kept over a power-off (25 Dec 2026), with how it is done - the file made beforehand at its full size, 4 KB
+  rewritten in place, nothing created or grown. krikzz's library has the write commands and his Mega-RV uses them (see
+  below); his repositories give no account of a write on a console, and his SSF-FS only reads.
 - **The 32X.** His repositories say nothing about it. Here: the MCU's registers answer only with RV = 1; that code runs
   from the 68000's work RAM with both SH2s kept off the cart; an SH2's cart reads during a bulk copy are all wrong,
   whatever RV is.
@@ -211,6 +216,9 @@ other does not.
 
 **Stated by krikzz, not here:**
 
+- **Files and folders made by the game on the sdcard**: Mega-RV's Doom makes a save folder for each WAD and writes
+  save files, its settings and a crash log there (`ed_fs_dir_make`, `FA_CREATE_ALWAYS`, `ed_fs_file_write`). Here a
+  game has only rewritten a file that was already there.
 - **The first memory chip stays usable while the MCU copies into the second**: SSF-FS keeps its bank-switch code and
   the interrupt handlers running from the first 8 MB during a copy. Here the CPUs keep off the whole cart during a copy
   (on a 32X, RV = 1 takes the cart from the SH2s anyway). Not tried here on a plain Genesis.
