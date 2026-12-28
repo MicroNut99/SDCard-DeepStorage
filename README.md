@@ -194,10 +194,13 @@ other does not.
 
 **Stated here, not in krikzz's repositories:**
 
-- **Writing to the sdcard from a running game, seen on a console**: a 32X game's saves written into a file on the
-  sdcard and kept over a power-off (25 Dec 2026), with how it is done - the file made beforehand at its full size, 4 KB
-  rewritten in place, nothing created or grown. krikzz's library has the write commands and his Mega-RV uses them (see
-  below); his repositories give no account of a write on a console, and his SSF-FS only reads.
+- **In-game writing to the sdcard by the console's own CPUs.** A game running on the console (a 32X game: the SH2s
+  play it, the 68000 talks to the cart's MCU) writes its saves into a file on the sdcard while it runs, and they are
+  there after a power-off: seen on a console, 25 Dec 2026. How: the file is made beforehand at its full size, 4 KB is
+  rewritten in place and read back, nothing is created or grown. **No program in krikzz's repositories does this**: his
+  68000 programs (the `edio` sample, the MegaColor player, `doom-68k`, SSF-FS) carry the write commands in their
+  library and never call them. The one game of his that writes, Mega-RV, does it from a CPU inside the cart's FPGA
+  (below).
 - **The 32X.** His repositories say nothing about it. Here: the MCU's registers answer only with RV = 1; that code runs
   from the 68000's work RAM with both SH2s kept off the cart; an SH2's cart reads during a bulk copy are all wrong,
   whatever RV is.
@@ -216,9 +219,9 @@ other does not.
 
 **Stated by krikzz, not here:**
 
-- **Files and folders made by the game on the sdcard**: Mega-RV's Doom makes a save folder for each WAD and writes
-  save files, its settings and a crash log there (`ed_fs_dir_make`, `FA_CREATE_ALWAYS`, `ed_fs_file_write`). Here a
-  game has only rewritten a file that was already there.
+- **Writing from a CPU inside the cart**: Mega-RV's Doom runs on a RISC-V CPU in the FPGA, not on the console's CPU.
+  It makes a save folder for each WAD and writes save files, its settings and a crash log to the sdcard
+  (`ed_fs_dir_make`, `FA_CREATE_ALWAYS`, `ed_fs_file_write`). Making or growing a file has not been done here.
 - **The first memory chip stays usable while the MCU copies into the second**: SSF-FS keeps its bank-switch code and
   the interrupt handlers running from the first 8 MB during a copy. Here the CPUs keep off the whole cart during a copy
   (on a 32X, RV = 1 takes the cart from the SH2s anyway). Not tried here on a plain Genesis.
