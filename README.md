@@ -236,3 +236,34 @@ other does not.
 first chip read by the 68000 during a copy into the second, on a plain Genesis. His other PRO carts (PC Engine, NES,
 GBA, N64) show the same commands in their libraries; each needs its own probe on a console before this repository says
 it works there.
+
+### What krikzz's code is missing (27 Dec 2026)
+
+From the same reading of his 19 repositories. "Missing" means: not in his published code; it says nothing about what
+his carts can do.
+
+1. **Anything for the 32X.** No file of his mentions it. On a 32X the cart's sdcard commands answer only with RV = 1,
+   with both SH2s kept off the cart and the code running from the 68000's own RAM. His library, as published, does not
+   run inside a 32X game.
+2. **A program on the console's own CPUs that writes to the sdcard.** His 68000 programs (the `edio` sample, the
+   MegaColor player, `doom-68k`, SSF-FS) carry the write commands in their library and never call one. His one game that
+   writes, Mega-RV, does it from a CPU inside the cart's FPGA. Here a game on the console's CPUs writes its saves into
+   a file and they are kept over a power-off.
+3. **Music streamed from the sdcard under a running game on the console's CPUs, through a sound core.** His audio from
+   the sdcard is the MegaColor player's (sound packed into each picture of a video file, in a player, not a game) and
+   Mega-RV's (the game inside the FPGA). Here: 44,100 Hz stereo music streamed while the 32X runs the game, with six
+   effect voices, in three qualities.
+4. **Figures and limits read off a console.** He gives one figure (about 100 ms for a 512 KB bank). Here: 5,070 KB/s
+   in bulk, 157 KB/s through the FIFO, 32 KB in 7 ms; MD+ and the sdcard exclude each other; a 32X SSF header declaring
+   save RAM with I/O `J6CM` gets no answer from the MCU.
+5. **The X series' sdcard from a game.** None of his repositories has the Mega EverDrive X series' sdcard registers or
+   a driver for them. Here: the X7 read at 202 KB/s on a console, the game doing SD and FAT32 itself.
+6. **A time limit on every wait.** His library's loops wait for the MCU without one (`edio/everdrive.c`: the FIFO
+   reads). The driver here gives up, so a game does not hang on another cart or in an emulator.
+
+**Not missing** (earlier notes here said otherwise, and were wrong): his code does open a file by name and read it
+during play (`doom-68k` reads its WAD so), and it does play video with sound from the sdcard (the MegaColor player).
+
+**What his has that this repository does not:** a ROM of any size from one file (SSF-FS); a game that makes new files
+and folders (Mega-RV); a core loaded by command; the Mega EverDrive CORE; the first memory chip in use while the MCU
+copies into the second.
