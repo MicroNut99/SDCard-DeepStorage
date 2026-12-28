@@ -186,11 +186,42 @@ FPGA: the device each Quartus project in the repository names (the EverDrive-64 
 element counts are the chips' own. RAM: from the libraries' memory sizes and krikzz's notes in the same repositories;
 the PRO's 512 KB SRAM chip is the one measured here. "Not stated": the repository does not say, and nothing is guessed.
 
-### What this changes here
+### This repository and krikzz's, side by side
 
-- The PRO's way of doing it is no longer only ours to vouch for: krikzz's own SSF-FS and Mega-RV rest on the same
-  commands and the same rule about the second memory chip.
-- The same function looks open on his other PRO carts (PC Engine, NES, GBA, N64) by their published libraries. Each
-  would need its own probe on a console before this repository says so (rule 1).
-- The Mega EverDrive CORE is a cart to probe: file commands, one memory chip.
-- The "Not known yet" entry about a core that shares the memory with the CPUs stands: SSF-FS does not share it either.
+Both use the MCU commands of krikzz's own library (`mega-ed-pub/edio/everdrive.c`). Beyond that each says things the
+other does not.
+
+**Stated here, not in krikzz's repositories:**
+
+- **The 32X.** His repositories say nothing about it. Here: the MCU's registers answer only with RV = 1; that code runs
+  from the 68000's work RAM with both SH2s kept off the cart; an SH2's cart reads during a bulk copy are all wrong,
+  whatever RV is.
+- **Figures read off a console**: 5,067-5,074 KB/s for a bulk copy over 7 MB, 32 KB in 7 ms, 157 KB/s through the FIFO
+  into the CPU's RAM. (He gives one: about 100 ms for a 512 KB bank.)
+- **MD+ and the sdcard exclude each other**: with a `.cue` beside the ROM the MCU leaves the file commands unread.
+- **The ROM header**: a 32X SSF ROM declaring save RAM with I/O `J6CM` got no answer from the MCU.
+- **`CMD_ROM_PATH` (0x31) gave no reply** on the firmware measured here. His SSF-FS depends on that command: the two do
+  not agree, and the firmware versions may be why. Not settled.
+- **Rules for a game's own FPGA core** beside the MCU: the MCU's copy takes the memory ahead of any mapper; decide
+  "again or done" from synchronised signals only ([medpro/README.md](medpro/README.md) section 4).
+- **The X7 measured**: a game doing SD + FAT32 itself at 202 KB/s, on a 32X. (He documents the registers.)
+- **A cart ruled out**: the EverDrive-MD V3 clone, which is not his.
+- **A sound core** that streams music from the sdcard through the PRO's 512 KB SRAM chip.
+- **A bar**: faster than a 1x CD-ROM, the data right every time.
+
+**Stated by krikzz, not here:**
+
+- **The first memory chip stays usable while the MCU copies into the second**: SSF-FS keeps its bank-switch code and
+  the interrupt handlers running from the first 8 MB during a copy. Here the CPUs keep off the whole cart during a copy
+  (on a 32X, RV = 1 takes the cart from the SH2s anyway). Not tried here on a plain Genesis.
+- **A ROM of any size**, as a cache of banks from its own file (SSF-FS), with the same binary running on other carts
+  and in emulators.
+- **The ROM's own path from the MCU** (`CMD_ROM_PATH` with a path type: 0 the ROM, 1 the `.cue`).
+- **The Mega EverDrive CORE**, and why SSF-FS does not run on it.
+- **A core loaded by command** (`CMD_FPG_SDC`), a core per game as `mapper.rbf`, programs tied to a file type.
+- **A CPU inside the FPGA** reading the sdcard itself (Mega-RV).
+
+**To do from this:** a probe for the Mega EverDrive CORE; `CMD_ROM_PATH` tried again with the firmware noted; the
+first chip read by the 68000 during a copy into the second, on a plain Genesis. His other PRO carts (PC Engine, NES,
+GBA, N64) show the same commands in their libraries; each needs its own probe on a console before this repository says
+it works there.
