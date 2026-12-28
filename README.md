@@ -129,3 +129,64 @@ are in this repository.
 krikzz (the carts, his protocol and notes), Chilly Willy (the start-up code), the public sources on the X series
 (blog-5et, Kilo on Sonic Retro, SpritesMind), DejaVu (the probes' font), ares (the emulator). Everyone, with what they
 made: [CREDITS.md](CREDITS.md).
+
+## Survey: krikzz's repositories (27 Dec 2026)
+
+All 19 public repositories of [github.com/krikzz](https://github.com/krikzz), read in source for one thing: **does it
+let a program running on the console reach files on the cart's SD card** (and, beside it, load an FPGA core of its own)?
+Each at the commit named. **Read, not run:** apart from the Mega EverDrive PRO and the X7 (the table at the top), nothing
+below has been on a console here.
+
+### What matters most
+
+- **krikzz now ships this function himself, for the PRO: SSF-FS** (`mega-ed-pub/ssf-fs`, added 4 Dec 2026). A ROM of
+  any size: its first 8 MB sit in the cart's first memory chip, and any 512 KB bank above that is read from the ROM's
+  own file on the card when the game asks for it, into a 14-bank cache in the second chip (the least recently used bank
+  goes). His figures and rules agree with what was measured here: about 100 ms for a 512 KB bank (5 MB/s; here 5,070
+  KB/s), the second chip not readable while the MCU copies into it, so the bank-switch code and the interrupt handlers
+  stay in the first 8 MB. It uses the same MCU commands as this repository's driver (the ROM's path 0x31, open 0xC9,
+  seek 0xCF, copy to cart memory 0xCB). On other carts and in emulators the same game falls back to plain bank
+  switching. It caches banks of one file; the driver here opens any file and can write.
+- **Mega-RV** (`mega-rv`, 16 Dec 2026): his engine for Doom and Duke Nukem 3D on the PRO. A RISC-V CPU in the cart's
+  FPGA runs the game and reads the WAD / GRP from the card while it plays ("Keep the card inserted during play"),
+  through the same MCU file commands. Each game brings its own FPGA core as `mapper.rbf` in its folder.
+- **The Mega EverDrive CORE** (a newer cart, in `mega-ed-pub` since Nov 2024) has the same MCU and file commands, but
+  one memory chip: his SSF-FS does not run on it, because a copy would land in the memory the game runs from. Its FPGA
+  core file is `mega-core.x25` beside the ROM (the PRO: `mega-pro.rbf`).
+- **An FPGA core can be loaded by command**: `CMD_FPG_SDC` (0x1F, from a file on the card) is in the Mega, Turbo, N8
+  and GBA PRO libraries, beside `CMD_FPG_USB` and `CMD_FPG_FLA`. Not tried here.
+- **Programs tied to a file type** (`mega-ed-pub/edapp`, firmware 4.08 on): a file whose extension matches a folder in
+  `MEGA/edapp` is started with that folder's `app.md`, which gets the file's data or its path, and its own `mapper.rbf`.
+
+### Every repository
+
+| Repository (commit, last change) | What it is | A program on the console reaching the card |
+|---|---|---|
+| `mega-ed-pub` (80708be, 2026-12-04) | Mega EverDrive PRO / CORE: the MCU library (`edio`), FPGA mappers, SSF-FS, the Extended-SSF specification, MegaColor player | **Yes**: the MCU's file commands 0xC3-0xDA (open, read, read into cart memory, write, seek, folders), the raw disk 0xC0-0xC2. **Proven here on the PRO.** |
+| `mega-rv` (221dbbd, 2026-12-16) | Doom and Duke Nukem 3D on the PRO, a RISC-V CPU in the FPGA | **Yes**: the game's data read from the card during play, same commands |
+| `doom-68k` (31529ea, 2020-12-02) | An earlier Doom for the PRO (68000, some FPGA help) | **Yes**: the WAD opened and read from the game's folder by the MCU's file commands |
+| `mega-ppm` (84be6bd, 2025-07-22) | A custom mapper for the PRO with a RISC-V core written to stand in for the cart's MCU | Its `mcu/everdrive.c` has the same file commands; what it does with them was not read through |
+| `megadoctor` (46af45f, 2026-05-27) | A console diagnostics tool on the PRO / CORE, over USB | No file use found |
+| `turbo-ed-pub` (b4109cf, 2026-10-26) | Turbo EverDrive PRO / CORE (PC Engine) | **By its library, yes**: the same command set (0xC9 open, 0xCA read, 0xCB into cart memory, 0xCC write...); `mul-app` shows a program with its own FPGA core. Not run here |
+| `edn8-pro-pub` (1772250, 2026-10-26) | EverDrive-N8 PRO (NES) | **By its library, yes**: the same command set; an NSF player and FPGA mappers as examples. Not run here |
+| `gba-pro-pub` (cb1dc20, 2026-10-26) | EverDrive-GBA PRO | **By its library, yes**: the same command set ("copying file data into memory", "file system access"). Not run here |
+| `ed64-pro-pub` (43014e2, 2026-10-14) | EverDrive-64 PRO | **By its library, yes**: `ed_fs_file_open / read / read_fci / write`, folders, raw disk; its commands are grouped differently (0x80 for files). Not run here |
+| `ed64-x-pub` (cd2b91e, 2021-11-21) | EverDrive-64 X series | **Yes, the X-series way**: no MCU for the program - it drives the card itself (`bi_sd_*`, `diskRead`, with a FAT library) and can read sectors straight into ROM memory. Not run here |
+| `gba-ed-pub` (addb513, 2024-12-15) | EverDrive GBA mini | **The X-series way**: the program sends the SD card's own commands (`disk.c`); the sample reads the card's first sector. Not run here |
+| `open-ed` (703918e, 2024-06-18) | Open-ED, his open Genesis cart with no MCU and no FPGA | The card's SPI lines are bits of the cart's one control register (`0xA13000`), which its menu uses. Nothing in the design takes the register away from a game; not tried |
+| `edlink` (44ed62d, 2026-10-26) | The PC's USB tool for all PRO and CORE carts | Not console code, but it says the console's programs use the same commands as USB, through the FIFO port |
+| `BattleCity-online` (4f0df33, 2019-12-18) | A Genesis game with network play over the cart's USB port | No: USB only (the older Mega EverDrives' Extended-SSF USB port) |
+| `msu-md` (70a882d, 2024-12-14) | A Mega CD driver for CD audio from a cartridge game | No: the CD drive, not the card |
+| `flashkit` (e3f3a81, 2024-12-14) | The FlashKit programmer / dumper | No |
+| `avrciczz` (259adce, 2024-12-14) | A CIC clone for an AVR chip | No |
+| `ice40-nvcm` (6f6f1b9, 2024-06-30) | The iCE40 FPGA's programming protocol | No |
+| `tot6502` (1fd34dd, 2024-12-14) | A 6502 core in SystemVerilog | No |
+
+### What this changes here
+
+- The PRO's way of doing it is no longer only ours to vouch for: krikzz's own SSF-FS and Mega-RV rest on the same
+  commands and the same rule about the second memory chip.
+- The same function looks open on his other PRO carts (PC Engine, NES, GBA, N64) by their published libraries. Each
+  would need its own probe on a console before this repository says so (rule 1).
+- The Mega EverDrive CORE is a cart to probe: file commands, one memory chip.
+- The "Not known yet" entry about a core that shares the memory with the CPUs stands: SSF-FS does not share it either.
