@@ -160,27 +160,31 @@ below has been on a console here.
 
 ### Every repository
 
-| Repository (commit, last change) | What it is | A program on the console reaching the card |
-|---|---|---|
-| `mega-ed-pub` (80708be, 2026-12-04) | Mega EverDrive PRO / CORE: the MCU library (`edio`), FPGA mappers, SSF-FS, the Extended-SSF specification, MegaColor player | **Yes**: the MCU's file commands 0xC3-0xDA (open, read, read into cart memory, write, seek, folders), the raw disk 0xC0-0xC2. **Proven here on the PRO.** |
-| `mega-rv` (221dbbd, 2026-12-16) | Doom and Duke Nukem 3D on the PRO, a RISC-V CPU in the FPGA | **Yes**: the game's data read from the card during play, same commands |
-| `doom-68k` (31529ea, 2020-12-02) | An earlier Doom for the PRO (68000, some FPGA help) | **Yes**: the WAD opened and read from the game's folder by the MCU's file commands |
-| `mega-ppm` (84be6bd, 2025-07-22) | A custom mapper for the PRO with a RISC-V core written to stand in for the cart's MCU | Its `mcu/everdrive.c` has the same file commands; what it does with them was not read through |
-| `megadoctor` (46af45f, 2026-05-27) | A console diagnostics tool on the PRO / CORE, over USB | No file use found |
-| `turbo-ed-pub` (b4109cf, 2026-10-26) | Turbo EverDrive PRO / CORE (PC Engine) | **By its library, yes**: the same command set (0xC9 open, 0xCA read, 0xCB into cart memory, 0xCC write...); `mul-app` shows a program with its own FPGA core. Not run here |
-| `edn8-pro-pub` (1772250, 2026-10-26) | EverDrive-N8 PRO (NES) | **By its library, yes**: the same command set; an NSF player and FPGA mappers as examples. Not run here |
-| `gba-pro-pub` (cb1dc20, 2026-10-26) | EverDrive-GBA PRO | **By its library, yes**: the same command set ("copying file data into memory", "file system access"). Not run here |
-| `ed64-pro-pub` (43014e2, 2026-10-14) | EverDrive-64 PRO | **By its library, yes**: `ed_fs_file_open / read / read_fci / write`, folders, raw disk; its commands are grouped differently (0x80 for files). Not run here |
-| `ed64-x-pub` (cd2b91e, 2021-11-21) | EverDrive-64 X series | **Yes, the X-series way**: no MCU for the program - it drives the card itself (`bi_sd_*`, `diskRead`, with a FAT library) and can read sectors straight into ROM memory. Not run here |
-| `gba-ed-pub` (addb513, 2024-12-15) | EverDrive GBA mini | **The X-series way**: the program sends the SD card's own commands (`disk.c`); the sample reads the card's first sector. Not run here |
-| `open-ed` (703918e, 2024-06-18) | Open-ED, his open Genesis cart with no MCU and no FPGA | The card's SPI lines are bits of the cart's one control register (`0xA13000`), which its menu uses. Nothing in the design takes the register away from a game; not tried |
-| `edlink` (44ed62d, 2026-10-26) | The PC's USB tool for all PRO and CORE carts | Not console code, but it says the console's programs use the same commands as USB, through the FIFO port |
-| `BattleCity-online` (4f0df33, 2019-12-18) | A Genesis game with network play over the cart's USB port | No: USB only (the older Mega EverDrives' Extended-SSF USB port) |
-| `msu-md` (70a882d, 2024-12-14) | A Mega CD driver for CD audio from a cartridge game | No: the CD drive, not the card |
-| `flashkit` (e3f3a81, 2024-12-14) | The FlashKit programmer / dumper | No |
-| `avrciczz` (259adce, 2024-12-14) | A CIC clone for an AVR chip | No |
-| `ice40-nvcm` (6f6f1b9, 2024-06-30) | The iCE40 FPGA's programming protocol | No |
-| `tot6502` (1fd34dd, 2024-12-14) | A 6502 core in SystemVerilog | No |
+| Repository (commit, last change) | What it is | FPGA | Total RAM on the cart | A program on the console reaching the card |
+|---|---|---|---|---|
+| `mega-ed-pub` (80708be, 2026-12-04) | Mega EverDrive PRO / CORE: the MCU library (`edio`), FPGA mappers, SSF-FS, the Extended-SSF specification, MegaColor player | **PRO:** Cyclone IV E `EP4CE15F23C8` (15,408 logic elements). **CORE:** Cyclone 10 LP `10CL006YU256C8G` (6,272) | **PRO:** 16 MB (two 8 MB PSRAM chips) + a 512 KB SRAM chip + the save memory. **CORE:** 8 MB (one PSRAM chip: "CORE has no PSRAM1") | **Yes**: the MCU's file commands 0xC3-0xDA (open, read, read into cart memory, write, seek, folders), the raw disk 0xC0-0xC2. **Proven here on the PRO.** |
+| `mega-rv` (221dbbd, 2026-12-16) | Doom and Duke Nukem 3D on the PRO, a RISC-V CPU in the FPGA | the PRO's `EP4CE15F23C8` | the PRO's | **Yes**: the game's data read from the card during play, same commands |
+| `doom-68k` (31529ea, 2020-12-02) | An earlier Doom for the PRO (68000, some FPGA help) | the PRO's `EP4CE15F23C8` | the PRO's | **Yes**: the WAD opened and read from the game's folder by the MCU's file commands |
+| `mega-ppm` (84be6bd, 2025-07-22) | A custom mapper for the PRO with a RISC-V core written to stand in for the cart's MCU | the PRO's `EP4CE15F23C8` | the PRO's | Its `mcu/everdrive.c` has the same file commands; what it does with them was not read through |
+| `megadoctor` (46af45f, 2026-05-27) | A console diagnostics tool on the PRO / CORE, over USB | the PRO's and the CORE's (a project for each) | the carts' | No file use found |
+| `turbo-ed-pub` (b4109cf, 2026-10-26) | Turbo EverDrive PRO / CORE (PC Engine) | **PRO:** Cyclone IV E `EP4CE15F17C8` (15,408). **CORE:** Cyclone 10 LP `10CL006YU256C8G` (6,272) | 16 MB in the library (two 8 MB memories, `SIZE_RAM0` / `SIZE_RAM1`); whether the CORE has both is not stated | **By its library, yes**: the same command set (0xC9 open, 0xCA read, 0xCB into cart memory, 0xCC write...); `mul-app` shows a program with its own FPGA core. Not run here |
+| `edn8-pro-pub` (1772250, 2026-10-26) | EverDrive-N8 PRO (NES) | Cyclone IV E `EP4CE6F17C8` (6,272) | 16 MB (8 MB program + 8 MB graphics memory) + 256 KB save memory | **By its library, yes**: the same command set; an NSF player and FPGA mappers as examples. Not run here |
+| `gba-pro-pub` (cb1dc20, 2026-10-26) | EverDrive-GBA PRO | not stated in the repository | 32 MB for the ROM (`SIZE_ROM`), and a second memory for the menu, buffers and saves (its size not stated) | **By its library, yes**: the same command set ("copying file data into memory", "file system access"). Not run here |
+| `ed64-pro-pub` (43014e2, 2026-10-14) | EverDrive-64 PRO | Cyclone 10 LP `10CL016YU256C8G` (15,408) | 128 MB (two 64 MB SDRAM chips) | **By its library, yes**: `ed_fs_file_open / read / read_fci / write`, folders, raw disk; its commands are grouped differently (0x80 for files). Not run here |
+| `ed64-x-pub` (cd2b91e, 2021-11-21) | EverDrive-64 X series | not stated in the repository | not stated in the repository | **Yes, the X-series way**: no MCU for the program - it drives the card itself (`bi_sd_*`, `diskRead`, with a FAT library) and can read sectors straight into ROM memory. Not run here |
+| `gba-ed-pub` (addb513, 2024-12-15) | EverDrive GBA mini | not stated in the repository | not stated in the repository | **The X-series way**: the program sends the SD card's own commands (`disk.c`); the sample reads the card's first sector. Not run here |
+| `open-ed` (703918e, 2024-06-18) | Open-ED, his open Genesis cart with no MCU and no FPGA | none (discrete logic) | 8 MB flash, of which 4 MB is a game; RAM in place of the game's upper 2 MB when switched in (the RAM chip's size is not stated) | The card's SPI lines are bits of the cart's one control register (`0xA13000`), which its menu uses. Nothing in the design takes the register away from a game; not tried |
+| `edlink` (44ed62d, 2026-10-26) | The PC's USB tool for all PRO and CORE carts | - | - | Not console code, but it says the console's programs use the same commands as USB, through the FIFO port |
+| `BattleCity-online` (4f0df33, 2019-12-18) | A Genesis game with network play over the cart's USB port | - | - | No: USB only (the older Mega EverDrives' Extended-SSF USB port) |
+| `msu-md` (70a882d, 2024-12-14) | A Mega CD driver for CD audio from a cartridge game | - | - | No: the CD drive, not the card |
+| `flashkit` (e3f3a81, 2024-12-14) | The FlashKit programmer / dumper | a CPLD: MAX II `EPM240T100C5` | - | No |
+| `avrciczz` (259adce, 2024-12-14) | A CIC clone for an AVR chip | - | - | No |
+| `ice40-nvcm` (6f6f1b9, 2024-06-30) | The iCE40 FPGA's programming protocol | - | - | No |
+| `tot6502` (1fd34dd, 2024-12-14) | A 6502 core in SystemVerilog | - | - | No |
+
+FPGA: the device each Quartus project in the repository names (the EverDrive-64 PRO's from its manual); the logic
+element counts are the chips' own. RAM: from the libraries' memory sizes and krikzz's notes in the same repositories;
+the PRO's 512 KB SRAM chip is the one measured here. "Not stated": the repository does not say, and nothing is guessed.
 
 ### What this changes here
 
