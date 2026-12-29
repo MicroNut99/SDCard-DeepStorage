@@ -20,7 +20,7 @@ the data right every time, and without stopping the game for longer than a CD re
 | **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
 | **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself | **202 KB/s** (16-bit auto-read), 103 KB/s a byte at a time | **proven on the console**, 22 Dec 2026: [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
-| Mega EverDrive X5 | presumably as the X7 | - | - | probe to write |
+| Mega EverDrive X5 | presumably as the X7 | - | - | probe written, **not run on a console yet**: [xseries/x5probe/](xseries/x5probe/README.md) |
 | other third-party carts | most expose none | - | - | probe each one |
 
 1x CD-ROM: 150 KB/s. Every Pro figure above was read off the console's screen; none is an estimate.

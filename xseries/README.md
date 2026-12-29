@@ -1,8 +1,8 @@
 # Mega EverDrive X series (X3, X5, X7): the sources, and what the X7 probe measured
 
 **Measured (X7 only, 22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
-202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X3 and X5: no
-probe has run.
+202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X5: the
+probe is written ([x5probe/](x5probe/README.md)), not run on a console yet. X3: nothing.
 
 ## The registers (krikzz's `extended_ssf-v2.txt`, proven on the X7)
 
@@ -41,7 +41,8 @@ card is; `0xA130E0` is.
 
 ## Still open
 
-- Writing to the card (CMD24) on a console. X5 and X3 (a different FPGA / a CPLD): nothing measured.
+- Writing to the card (CMD24) on a console: the X5 probe asks it too, and it runs on any cart of the series. X5 and X3 (a
+  Lattice iCE40 each, by a dealer's table): nothing measured.
 - More than one X7 and more than one SDHC card.
 - The PSRAM above bank 7 (it has no other loader than the 68000): written and read back only in banks up to 7 so far.
 
