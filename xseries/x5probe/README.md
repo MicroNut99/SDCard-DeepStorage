@@ -3,7 +3,7 @@
 Can a 32X game use the X5's sdcard the way it uses the X7's ([../x7sd](../x7sd/README.md)), and what else does the cart
 give a game? Everything is asked in one run, on two pages of screen.
 
-## Measured on an X5 (29 Dec 2026, the owner's three videos: runs 5E05, 5E06 and 5E07; one cart, one card)
+## Measured on an X5 (29 Dec 2026, the owner's four videos: runs 5E05, 5E06, and 5E07 twice; one cart, one card)
 
 | | With the `SEGA SSF` header (A) |
 |---|---|
@@ -24,9 +24,9 @@ give a game? Everything is asked in one run, on two pages of screen.
 | | With the `SEGA 32X` header (B and C) |
 |---|---|
 | The sdcard, the mapper | **not there**: a game needs `SEGA SSF` for them. 4 MB, no bank switching |
-| Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection); **a power-off not seen yet** |
+| Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection). **Kept**: C's second round, after the power-off asked for, found its marks (`58 35 00 01 ..`, `RUNS 1`) at offsets `0`, `0x3FFA` and `0xFFF0` (the video starts at the X5's menu; the power-off itself is not in it) |
 | `0xA130F1`-`FF` | **every one of them brings up the save RAM with a 1 and takes it away with a 0** (C, run 5E07: `F1 F3 F5 F7 F9 FB FD FF`). So a game with the usual header must not write bank numbers there: B's `F3` = 1 did, and its writes at `0x300000` went into the save RAM |
-| The save RAM's size | byte offsets `0x7FF0` and `0xFFF0` are the same byte (C): it repeats, at the latest every 32 KB of odd bytes. Offsets `0` and `0x3FFA`, the two ends of the 16 KB that `0x200001`-`0x207FFF` declares, kept their own marks |
+| The save RAM's size | byte offsets `0x7FF0` and `0xFFF0` are the same byte (C: the second round read `0xFFF0`'s mark at both): it repeats, at the latest every 32 KB of odd bytes. Offsets `0` and `0x3FFA`, the two ends of the 16 KB that `0x200001`-`0x207FFF` declares, kept their own marks |
 | A new ROM's save RAM | all `FF` at the start of A and of C, though B had filled it before C: the X5's menu gives each ROM its own |
 
 **B's own fault:** because of the `0xA130F1`-`FF` line its test 6 writes over the save RAM before test 7 looks for the marks, so a

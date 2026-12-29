@@ -36,7 +36,8 @@ card is; `0xA130E0` is.
 - **With a Sega CD attached for its sound only**, nothing may ask its CPU to read a file: with no disc in the drive that
   command never comes back. Read the sound from the SD card into Word RAM and have the Sub-CPU copy it from there (ares,
   an empty tray; not yet on a console).
-- The X7's own save area (bank 31) is lost at a power-off (x7probe, run 7A08): saves belong in a file on the card.
+- The X7's own save area (bank 31) is lost at a power-off (x7probe, run 7A08): saves belong in a file on the card. On the X5
+  a game with the usual `SEGA 32X` header keeps its saves at `0x200001` (x5probe, C); that header has no sdcard.
 
 ## What the public sources said (before the probes)
 
