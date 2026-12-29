@@ -26,10 +26,10 @@ give a game? Everything is asked in one run, on two pages of screen.
 | The sdcard, the mapper | **not there**: a game needs `SEGA SSF` for them. 4 MB, no bank switching |
 | Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection); **a power-off not seen yet** |
 | `0xA130F1`-`FF` | **every one of them brings up the save RAM with a 1 and takes it away with a 0** (C, run 5E07: `F1 F3 F5 F7 F9 FB FD FF`). So a game with the usual header must not write bank numbers there: B's `F3` = 1 did, and its writes at `0x300000` went into the save RAM |
-| The save RAM's size | byte offsets `0x7FF0` and `0xFFF0` are the same byte (C): it repeats, at the latest every 32 KB of odd bytes. The 16 KB a header with `0x200001`-`0x207FFF` declares are all different at the two places looked at |
+| The save RAM's size | byte offsets `0x7FF0` and `0xFFF0` are the same byte (C): it repeats, at the latest every 32 KB of odd bytes. Offsets `0` and `0x3FFA`, the two ends of the 16 KB that `0x200001`-`0x207FFF` declares, kept their own marks |
 | A new ROM's save RAM | all `FF` at the start of A and of C, though B had filled it before C: the X5's menu gives each ROM its own |
 
-**B's own fault:** because of that last line its test 6 writes over the save RAM before test 7 looks for the marks, so a
+**B's own fault:** because of the `0xA130F1`-`FF` line its test 6 writes over the save RAM before test 7 looks for the marks, so a
 second round of B can never show a save that survived. Probe C asks that alone, and reads before it writes anything.
 
 What a dealer's table says about the X5 (dragonbox.de, not measured): 8 MB of PSRAM, 7 MB the largest ROM, 128 KB of
