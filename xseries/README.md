@@ -36,11 +36,26 @@ card is; `0xA130E0` is.
 - **With a Sega CD attached for its sound only**, nothing may ask its CPU to read a file: with no disc in the drive that
   command never comes back. Read the sound from the SD card into Word RAM and have the Sub-CPU copy it from there (ares,
   an empty tray; not yet on a console).
-- The X7's own save area (bank 31) was lost at a power-off (x7probe, run 7A08), **its notes name no reset to the menu before it**; the
-  instructed way - the reset button, the menu, then power off - was not tried, so it is open whether the menu would have
-  written that area to the card. A file on the card written by the game itself needs neither. On the X5 a game with the
-  usual `SEGA 32X` header had its save at `0x200001` back after the button and the menu (x5probe, C); that header has no
-  sdcard.
+- The X7's own save area (bank 31) was lost at a power-off (x7probe, run 7A08; no reset to the menu before it on record):
+  the section below says how to save. A file on the card written by the game itself is the sure way.
+
+## Saving a game on the X series: the reset button on the cart, before the power goes off
+
+The X series keeps a game's save in memory on the cart and its **menu** writes it to the card. So the way to save is:
+
+1. Save in the game.
+2. **Press the reset button on the top of the cartridge** (not the power switch): the cart goes back to its menu.
+3. Wait until the menu shows the list of files again. Now the power can go off.
+
+| Cart | |
+|---|---|
+| X3 | **needed**: no save chip and no battery, the save is lost if the power goes off first (krikzz's forum, [topic 7352](https://krikzz.com/forum/index.php?topic=7352.0)) |
+| X5 | the button and the menu kept a save (console, 29 Dec 2026, [x5probe/](x5probe/README.md), probe C). The same forum says the X5 does not need the button; a power-off without it has not been tried here |
+| X7 | the instructions name the button too (the owner). Here a power-off with no reset before it on record lost the save area a `SEGA SSF` game uses ([x7probe/](x7probe/README.md), run 7A08) |
+
+**For a game's readme:** tell the player to press the cart's reset button before switching off, on all three.
+**For a game that writes its own file on the card** (CMD24, proven on the X5): the save is on the card as soon as the write is
+done, and none of this is needed.
 
 ## What the public sources said (before the probes)
 
