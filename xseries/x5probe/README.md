@@ -3,7 +3,7 @@
 Can a 32X game use the X5's sdcard the way it uses the X7's ([../x7sd](../x7sd/README.md)), and what else does the cart
 give a game? Everything is asked in one run, on two pages of screen.
 
-## Measured on an X5 (29 Dec 2026, the owner's two videos: runs 5E05 and 5E06; one cart, one card)
+## Measured on an X5 (29 Dec 2026, the owner's three videos: runs 5E05, 5E06 and 5E07; one cart, one card)
 
 | | With the `SEGA SSF` header (A) |
 |---|---|
@@ -21,11 +21,13 @@ give a game? Everything is asked in one run, on two pages of screen.
 | **An SH2 reading the cart while RV = 1** | **wrong words**: 449,857 of about 672,000 with the 68000 reading the sdcard and giving the cart back between sectors. The same words read right just before (test 8). As on the PRO; Sega's manual says the SH2 would wait. So both SH2s stay in SDRAM while the 68000 has RV = 1 |
 | Save RAM, bank 31's upper half | written and read back; **a power-off not seen yet** |
 
-| | With the `SEGA 32X` header (B) |
+| | With the `SEGA 32X` header (B and C) |
 |---|---|
 | The sdcard, the mapper | **not there**: a game needs `SEGA SSF` for them. 4 MB, no bank switching |
 | Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection); **a power-off not seen yet** |
-| `0xA130F3` | a 1 written there seems to bring up the save RAM as well: test 6's writes at `0x300000` were found in the save RAM by test 7, right after `F3` = 1, and the ROM was whole again after a 0 at `F1` |
+| `0xA130F1`-`FF` | **every one of them brings up the save RAM with a 1 and takes it away with a 0** (C, run 5E07: `F1 F3 F5 F7 F9 FB FD FF`). So a game with the usual header must not write bank numbers there: B's `F3` = 1 did, and its writes at `0x300000` went into the save RAM |
+| The save RAM's size | byte offsets `0x7FF0` and `0xFFF0` are the same byte (C): it repeats, at the latest every 32 KB of odd bytes. The 16 KB a header with `0x200001`-`0x207FFF` declares are all different at the two places looked at |
+| A new ROM's save RAM | all `FF` at the start of A and of C, though B had filled it before C: the X5's menu gives each ROM its own |
 
 **B's own fault:** because of that last line its test 6 writes over the save RAM before test 7 looks for the marks, so a
 second round of B can never show a save that survived. Probe C asks that alone, and reads before it writes anything.
