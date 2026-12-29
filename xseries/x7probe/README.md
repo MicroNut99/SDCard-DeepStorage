@@ -59,5 +59,7 @@ but **all three offsets lost their marks** - `@0000 59 77 F1 17`, `@3FFA FC 11 9
 **Result: on the X7, with this header (`SEGA SSF`, 4 MB, `RA` 0x200001-0x207FFF), the odd bytes of bank 31's upper
 256 KB keep their contents through a reset but not through a power-off** - not even inside the declared 32 KB. After the
 power-off they read as uninitialised memory (neither `FF` nor the run's bytes), so the menu did not load a save file
-into them either. A 32X game on the X7 cannot keep its save there; the Sega CD's backup RAM (where there is a Sega CD)
-or the X7's standard save RAM (not probed here) are the places left. Measured on one X7 with one SD card.
+into them either. The Sega CD's backup RAM (where there is a Sega CD), a file on the card, or the X7's standard save RAM
+(not probed here) are the other places. **Not tried (29 Dec 2026, the owner's point):** the instructed way to save, the
+reset button and the menu *before* the power goes off. The menu writes saves to the card then, and may do so for this area
+too: the notes of 7A08 name only the power-off. Measured on one X7 with one SD card.

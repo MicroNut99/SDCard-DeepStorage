@@ -19,15 +19,20 @@ give a game? Everything is asked in one run, on two pages of screen.
 | `0xA130E4` | `4069` (the X7: `400D`). `E0` `FF00`, `E6` `2F01`, `F0`-`FE` `0040`, which is also what an address with nothing there reads |
 | CTRL0 without the 32X bit (`0x8000`) | the cart still reads right, as on the X7 |
 | **An SH2 reading the cart while RV = 1** | **wrong words**: 449,857 of about 672,000 with the 68000 reading the sdcard and giving the cart back between sectors. The same words read right just before (test 8). As on the PRO; Sega's manual says the SH2 would wait. So both SH2s stay in SDRAM while the 68000 has RV = 1 |
-| Save RAM, bank 31's upper half | written and read back; **a power-off not seen yet** |
+| Save RAM, bank 31's upper half | written and read back; a second round not seen yet |
 
 | | With the `SEGA 32X` header (B and C) |
 |---|---|
 | The sdcard, the mapper | **not there**: a game needs `SEGA SSF` for them. 4 MB, no bank switching |
-| Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection). **Kept**: C's second round, after the power-off asked for, found its marks (`58 35 00 01 ..`, `RUNS 1`) at offsets `0`, `0x3FFA` and `0xFFF0` (the video starts at the X5's menu; the power-off itself is not in it) |
+| Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection). **Kept through the cart's reset button and the menu**: the owner pressed the button on the cart (the instructions' way to save), started C again, and it found its marks (`58 35 00 01 ..`, `RUNS 1`) at offsets `0`, `0x3FFA` and `0xFFF0`. The power was not switched off |
 | `0xA130F1`-`FF` | **every one of them brings up the save RAM with a 1 and takes it away with a 0** (C, run 5E07: `F1 F3 F5 F7 F9 FB FD FF`). So a game with the usual header must not write bank numbers there: B's `F3` = 1 did, and its writes at `0x300000` went into the save RAM |
 | The save RAM's size | byte offsets `0x7FF0` and `0xFFF0` are the same byte (C: the second round read `0xFFF0`'s mark at both): it repeats, at the latest every 32 KB of odd bytes. Offsets `0` and `0x3FFA`, the two ends of the 16 KB that `0x200001`-`0x207FFF` declares, kept their own marks |
 | A new ROM's save RAM | all `FF` at the start of A and of C, though B had filled it before C: the X5's menu gives each ROM its own |
+
+**How a save gets onto the card.** By krikzz's forum the X3 has no save chip and no battery: after saving in the game, go
+back to the menu with the reset button, wait for the file list, then switch off; the X5 and X7 are said not to need it
+(["Save function on x5 / x3"](https://krikzz.com/forum/index.php?topic=7352.0)). So a player of an X3 has to be told, and a
+power-off *without* the button is still to be tried on the X5.
 
 **B's own fault:** because of the `0xA130F1`-`FF` line its test 6 writes over the save RAM before test 7 looks for the marks, so a
 second round of B can never show a save that survived. Probe C asks that alone, and reads before it writes anything.
@@ -47,8 +52,9 @@ leaves out is what this probe is for.
     bash build.sh      -> out/X5PROBE/: the ROMs and X5SDDATA.BIN (2 MB of pattern, then a 64 KB save zone)
 
 **Run:** the folder `X5PROBE` into the sdcard's root. 32X attached, no disc. Start A, wait for DONE, photograph both
-pages (they take turns every 8 seconds); the same with B, and C (one screen). Power off for a minute, then A and C once
-more: only the second round shows which saves survive. Don't copy X5SDDATA.BIN again in between: A's counter is in it.
+pages (they take turns every 8 seconds); the same with B, and C (one screen). Then the cart's reset button, back to the
+menu, and A and C once more: the second round shows whether the menu kept the saves. A third round after a power-off with
+no button before it shows whether the battery does. Don't copy X5SDDATA.BIN again in between: A's counter is in it.
 
 **On an X3 or an X7:** the same. Nobody here has an X3; a photograph of A's two pages on one would settle it.
 
@@ -67,11 +73,11 @@ more: only the second round shows which saves survive. Don't copy X5SDDATA.BIN a
 | `AUTO WAIT` | only when both were wrong: the ready bit waited for before each word |
 | `... KB/S, ALL n KB RIGHT` | timed without a check, then read again with every word checked. `n BAD @pp=vvvv`: wrong words, the first one's place in its sector and what came |
 | `60 FAR SECTORS: n MS EACH` | single sectors far apart, each with its own command |
-| `5 RUNS IN THE FILE: n -> n+1 WRITTEN` | a counter in the file's save zone: read, one more written (CMD24), read back. **The second round must show 1 -> 2**: a save on the sdcard that survived a power-off |
+| `5 RUNS IN THE FILE: n -> n+1 WRITTEN` | a counter in the file's save zone: read, one more written (CMD24), read back. **The second round must show 1 -> 2**: a save on the sdcard, read by a fresh start |
 | `16 KB WRITTEN: RIGHT, n MS` | 32 sectors, one command each, read back. `ZONE NOT OURS`: nothing was written |
 | `6 ROM WRITE, W OFF / W ON` | is the ROM's memory protected, and can the game write it with `0xE000`? |
 | `BANKS 8-13`, `ROM AFTERWARDS` | 4 to 7 MB: filled, then read by three CPUs; the ROM must not have changed (banks 14 and 15 are never touched: the menu's) |
-| `7 SAVE RAM` | marks at three offsets: the bytes found, `RUNS n -> n+1`. `NO MARK` in the second round: lost at the power-off. `W?`: written without the write bit |
+| `7 SAVE RAM` | marks at three offsets: the bytes found, `RUNS n -> n+1`. `NO MARK` in a later round: lost. `W?`: written without the write bit |
 | `8 CTRL0 = 8000` | the cart without the 32X bit |
 | `9 TOGETHER` | the 68000 reads the sdcard, RV = 0 between the sectors, while an SH2 reads the cart: both speeds; red with `SH2 BAD` if the SH2 got wrong words |
 
