@@ -1,8 +1,9 @@
 /* x7_sd.h - a Mega EverDrive X series SD card reader (FAT32) for a 32X game's 68000, and a one-sector writer.
  *
  * STATUS: the registers, the start of the card, FAT32 and both read modes are the X7 SD probe's, proven on a console
- * (../x7sd, run 5D06: 202 KB/s, the data right). This driver itself - and writing (CMD24) - has run on a PC (hosttest.c)
- * and in ares only so far. An emulator run is never a console pass.
+ * (../x7sd, run 5D06: 202 KB/s, the data right). On an X5 the same registers, the fast loop (829 KB/s) and
+ * CMD24 writes ran right too (../x5probe, run 5E05). This driver itself has run on a PC (hosttest.c) and in ares only so
+ * far. An emulator run is never a console pass.
  *
  * The port: 0xA130E0 data (a write clocks a byte, a read gives the byte that came back), 0xA130E6 config: bit 0 the card
  * not selected, bits 1 + 2 the 16-bit auto-read mode (each read gives a word and fetches the next; the first is a dummy;

@@ -1,8 +1,11 @@
-# Mega EverDrive X series (X3, X5, X7): the sources, and what the X7 probe measured
+# Mega EverDrive X series (X3, X5, X7): the sources, and what the probes measured
 
-**Measured (X7 only, 22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
-202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X5: the
-probe is written ([x5probe/](x5probe/README.md)), not run on a console yet. X3: nothing.
+**Measured on an X5 (29 Dec 2026, [x5probe/](x5probe/README.md)):** the X7's registers, 7 MB of memory, and the sdcard at
+**829 KB/s** with every word right, **and written** (CMD24).
+
+**Measured on an X7 (22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
+202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X3: no
+probe has run; it is expected to be as the X5.
 
 ## The registers (krikzz's `extended_ssf-v2.txt`, proven on the X7)
 
@@ -11,7 +14,7 @@ They answer with `SEGA SSF` in the ROM's header and, on a 32X, only with RV = 1.
 | Register | |
 |---|---|
 | `0xA130E0` | the SD card's SPI data. A write clocks a byte out and one in; a read gives the byte that came in. In the auto-read mode a read gives a word and fetches the next two bytes; the first read of the mode is a dummy, and the mode takes the sector's CRC itself |
-| `0xA130E4` | status: `0x400D` on this X7 with an SDHC card |
+| `0xA130E4` | status: `0x400D` on this X7 with an SDHC card, `0x4069` on this X5 (one cart of each): a way to tell them apart |
 | `0xA130E6` | config: bit 0 = 1 the card not selected; bits 1 + 2 the 16-bit auto-read mode |
 | `0xA130F0` | the mapper's control: `0xC000` (P + X, the 32X mode), `0xE000` with the PSRAM's write bit |
 | `0xA130F2`-`FE` | the 512 KB bank in windows 1-7 |
@@ -26,7 +29,8 @@ card is; `0xA130E0` is.
   had put in `.rodata`, read by code that was itself safely in work RAM. Keep RV = 1 inside a few small functions in work
   RAM, do names, FAT and everything else from the cart with RV = 0, and check the *linked* program for cart addresses.
 - **Test with an emulator that stops on it.** ares (below) now reports that read with its PC, as `[32X TRAP]`.
-- Both SH2s wait in SDRAM while the 68000 has RV = 1; let them go again between pieces of 512 bytes or a few KB.
+- Both SH2s wait in SDRAM while the 68000 has RV = 1 (on the X5 an SH2 that read the cart then got wrong words, x5probe's
+  test 9; Sega's manual says it would wait); let them go again between pieces of 512 bytes or a few KB.
 - About half the lumps in a DOOM WAD start at an odd byte: a reader that can only do words, or that asks for the sector
   again at every odd piece, loses most of the speed. The driver keeps the last word and shifts.
 - **With a Sega CD attached for its sound only**, nothing may ask its CPU to read a file: with no disc in the drive that
@@ -41,8 +45,10 @@ card is; `0xA130E0` is.
 
 ## Still open
 
-- Writing to the card (CMD24) on a console: the X5 probe asks it too, and it runs on any cart of the series. X5 and X3 (a
-  Lattice iCE40 each, by a dealer's table): nothing measured.
+- Writing to the card (CMD24) on an **X7**: it works on the X5 (x5probe, run 5E05), with the same registers.
+- The fast loop (16 `move.w` in a row, 829 KB/s on the X5) on an X7: its probe only ran the slower loop (202 KB/s).
+- The X3: nothing measured. By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
+  with the ROM's memory.
 - More than one X7 and more than one SDHC card.
 - The PSRAM above bank 7 (it has no other loader than the 68000): written and read back only in banks up to 7 so far.
 

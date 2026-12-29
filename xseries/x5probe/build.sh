@@ -1,7 +1,8 @@
 #!/bin/bash
-# x5probe/build.sh - the Mega EverDrive X5 probe: two ROMs and their data file, for one folder on the sdcard
-#   bash build.sh                 -> out/X5PROBE/X5PROBEA.32X, X5PROBEB.32X (4 MB each), X5SDDATA.BIN
-#   NONCE=0x5A5A bash build.sh    a chosen run number for A (B gets the next one); it is on the screen's first line
+# x5probe/build.sh - the Mega EverDrive X5 probe: three ROMs and their data file, for one folder on the sdcard
+#   bash build.sh                 -> out/X5PROBE/X5PROBEA.32X, B, C (4 MB each), X5SDDATA.BIN
+#   ONLY=C bash build.sh          one of them
+#   NONCE=0x5A5A bash build.sh    a chosen run number for A (B and C get the next two); it is on the screen's first line
 #   ROOTDIR= / SEGA_TOOLCHAIN=    the toolchain (sh-elf and m68k-elf under it)
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -12,7 +13,8 @@ NONCE="${NONCE:-$(printf '0x%04X' $(( $(date +%s) & 0xFFFE )))}"
 [ $((NONCE)) -ne 0 ] || NONCE=0x1234
 O="$HERE/out/X5PROBE"
 mkdir -p "$O"
-for P in A B; do
+for P in A B C; do
+  if [ -n "${ONLY:-}" ] && [ "$ONLY" != $P ]; then NONCE=$(printf '0x%04X' $(( (NONCE + 1) & 0xFFFF ))); continue; fi
   make -C "$HERE" clean > /dev/null
   make -C "$HERE" ROOTDIR="$ROOTDIR" PACK_NONCE="$NONCE" PROBE=$P
   python3 "$HERE/tools/pad_markers.py" "$HERE/x5probe.32x" "$NONCE" "$O/X5PROBE$P.32X" 7

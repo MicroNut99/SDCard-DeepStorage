@@ -27,6 +27,7 @@
  *   0x13rr REGS   three words from 0xA13000 + COMM2, with RV = rr, each read twice
  *   0x14kk SAVE   six bytes of save memory at byte offset COMM2; kk = 0 bank 31's upper half, 1 0x200001 (0xA130F1)
  *   0x15kw SAVE   one byte COMM12 to it, k the kind, w = 1 with the write bit
+ *   0x1600 WHICH  the usual header: which of 0xA130F1, F3 .. FF show the save memory at 0x200001 when 1 is written
  */
 #include <stdint.h>
 
@@ -497,6 +498,25 @@ static void save_wr(int kind, int w, uint16_t o, uint8_t b)
     sv_off(kind);
     COMMW(2, v);
 }
+/* probe C, after its mark (X5) is at 0x200001: COMM2 bit n = 0xA130F1 + 2n brings it up with a 1, COMM4 the same bit = and
+   takes it away again with a 0 */
+static void which(void)
+{
+    vu8 *p = (vu8 *)0x200001UL, *r = (vu8 *)0xA130F1UL;
+    uint16_t i, up = 0, down = 0;
+    r[0] = 0;
+    for (i = 0; i < 8; i++) {
+        r[i * 2] = 1;
+        if (p[0] == 0x58 && p[2] == 0x35) up |= (uint16_t)(1u << i);
+        r[i * 2] = 0;
+        if (!(p[0] == 0x58 && p[2] == 0x35)) down |= (uint16_t)(1u << i);
+        r[0] = 0;
+    }
+    for (i = 1; i < 8; i++) r[i * 2] = (uint8_t)i;           /* (a cart with bank registers there: its banks again) */
+    r[0] = 0;
+    COMMW(2, up);
+    COMMW(4, down);
+}
 #endif
 
 void sdx_dispatch(uint16_t c)
@@ -524,6 +544,7 @@ void sdx_dispatch(uint16_t c)
     else if (h == 0x13) regs(l, a2);
     else if (h == 0x14) save_rd(l, a2);
     else if (h == 0x15) save_wr(l >> 4, l & 1, a2, (uint8_t)a12);
+    else if (h == 0x16) which();
 #endif
     RV(0);
 #ifndef HOSTTEST

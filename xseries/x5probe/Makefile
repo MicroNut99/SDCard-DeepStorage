@@ -1,5 +1,5 @@
 # x5probe - the Mega EverDrive X5 probe
-#   make ROOTDIR=/opt/toolchains/sega PACK_NONCE=0x1234 [PROBE=B]   -> x5probe.32x (512 KB: bank 0)
+#   make ROOTDIR=/opt/toolchains/sega PACK_NONCE=0x1234 [PROBE=B|C]   -> x5probe.32x (512 KB: bank 0)
 #   build.sh then adds the pattern banks with tools/pad_markers.py (the same nonce)
 ROOTDIR ?= /opt/toolchains/sega
 SHROOT  ?= $(ROOTDIR)
@@ -22,8 +22,9 @@ CCFLAGS  = -D__32X__ -m2 -mb -O2 -Wall -c -fomit-frame-pointer -std=gnu99
 PACK_NONCE ?= 0x1234
 CCFLAGS += -DPACK_NONCE=$(PACK_NONCE)
 ASFLAGS  = --big
-ifeq ($(PROBE),B)
-CCFLAGS += -DPROBE_B
+# A: the SEGA SSF header; B and C: SEGA 32X
+ifneq ($(PROBE),A)
+CCFLAGS += -DPROBE_$(PROBE)
 ASFLAGS += --defsym PROBE_B=1
 endif
 # x5probe.ld: only the start-up stays in the cart, everything else runs from SDRAM

@@ -34,13 +34,13 @@
         .endif
         .ascii  "(C)HOMEBREW 2026"      /* Copyright and date */
         .ifdef  PROBE_B
-        .ascii  "MEGA EVERDRIVE X5 PROBE B                       "
+        .ascii  "MEGA EVERDRIVE X5 PROBE B/C                     "
         .else
         .ascii  "MEGA EVERDRIVE X5 PROBE A                       "
         .endif
               /* JP Name */
         .ifdef  PROBE_B
-        .ascii  "MEGA EVERDRIVE X5 PROBE B                       "
+        .ascii  "MEGA EVERDRIVE X5 PROBE B/C                     "
         .else
         .ascii  "MEGA EVERDRIVE X5 PROBE A                       "
         .endif

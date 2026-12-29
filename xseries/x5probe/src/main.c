@@ -1,7 +1,9 @@
 /* x5probe - the Mega EverDrive X5 probe (29 Dec 2026): everything a 32X game wants to know about this cart, asked in one
- * run (32X attached, no disc).  Two builds from this one source, because the header picks the cart's mapper:
+ * run (32X attached, no disc).  Three builds from this one source, because the header picks the cart's mapper:
  *   A  "SEGA SSF"   the extended SSF mapper, as on the X7 (../x7probe, ../x7sd)
  *   B  "SEGA 32X"   the usual header: does the sdcard answer there too, and does the standard save RAM keep a save?
+ *   C  "SEGA 32X"   the save RAM alone, read before the probe writes any register or memory.  B cannot tell whether a save
+ *      survives on an X5: there a 1 written to 0xA130F3 brings up the save RAM too, so B's test 6 fills it first (run 5E06)
  * Page 1
  *   1 REGISTERS  0xA130D0-D4, E0-E4, E6-EA, F0-F4, FA-FE with RV = 1, E0-E4 with RV = 0, before the probe writes any
  *   2 ROM        the 4 MB as the cart started it, then with CTRL0 = 0xC000 (P + X); window 1 moved to bank 7
@@ -24,7 +26,10 @@
 #ifndef PACK_NONCE
 #error "PACK_NONCE must be the number tools/pad_markers.py was given (build.sh does both)"
 #endif
-#ifdef PROBE_B
+#ifdef PROBE_C
+#define SSF 0
+#define NAME "X5 PROBE C (SAVE RAM)          RUN "
+#elif defined PROBE_B
 #define SSF 0
 #define NAME "X5 PROBE B (SEGA 32X HEADER)  RUN "
 #else
@@ -495,6 +500,63 @@ static void t_together(void)
     }
 }
 
+#ifdef PROBE_C
+/* the mark: X 5, the count, the place's own number, the count turned over */
+static void probe_c(void)
+{
+    static const uint16_t offs[4] = { 0x0000, 0x3FFA, 0x7FF0, 0xFFF0 };
+    uint32_t cnt[4];
+    line(C_GREY, "SAVE RAM AT 200001, BY A130F1");
+    step("READING...");
+    for (int k = 0; k < 4; k++)                             /* all of them read before the first is written */
+    {
+        uint8_t b[6];
+        md(0x1410, offs[k], 0, 0);
+        for (int i = 0; i < 6; i++) b[i] = (uint8_t)COMM_W(2 + 2 * i);
+        const int marked = b[0] == 'X' && b[1] == '5' && b[4] == k && b[5] == (uint8_t)~b[3];
+        cnt[k] = marked ? ((uint32_t)b[2] << 8 | b[3]) : 0;
+        Ln l; z_(&l); s_(&l, "  @"); h_(&l, offs[k], 4); s_(&l, " ");
+        for (int i = 0; i < 6; i++) h_(&l, b[i], 2);
+        if (marked) { s_(&l, " RUNS "); d_(&l, cnt[k]); } else s_(&l, " NO MARK");
+        line(marked ? C_GREEN : C_YELLOW, l.b);
+    }
+    step("WRITING...");
+    for (int k = 0; k < 4; k++)
+    {
+        const uint32_t n = cnt[k] + 1;
+        const uint8_t want[6] = { 'X', '5', (uint8_t)(n >> 8), (uint8_t)n, (uint8_t)k, (uint8_t)~n };
+        for (int i = 0; i < 6; i++) md(0x1511, (uint16_t)(offs[k] + i), 0, want[i]);
+    }
+    {
+        Ln l; z_(&l); s_(&l, "WRITTEN, READ BACK:");
+        int right = 0;
+        for (int k = 0; k < 4; k++)
+        {
+            md(0x1410, offs[k], 0, 0);
+            const int ok = (uint8_t)COMM_W(2) == 'X' && (uint8_t)COMM_W(4) == '5' && (uint8_t)COMM_W(10) == k && (uint8_t)COMM_W(8) == (uint8_t)(cnt[k] + 1);
+            s_(&l, ok ? " OK" : " --"); right += ok;
+        }
+        line(right == 4 ? C_GREEN : C_YELLOW, l.b);
+    }
+    step("WHICH REGISTERS...");
+    md(0x1600, 0, 0, 0);
+    {
+        const uint16_t up = COMM_W(2), down = COMM_W(4);
+        Ln l; z_(&l); s_(&l, "SHOWN BY A 1 AT:");
+        for (int i = 0; i < 8; i++) if (up >> i & 1) { s_(&l, " "); h_(&l, 0xF1 + 2 * i, 2); }
+        line(C_WHITE, l.b);
+        z_(&l); s_(&l, "GONE WITH A 0 AT:");
+        for (int i = 0; i < 8; i++) if ((up & down) >> i & 1) { s_(&l, " "); h_(&l, 0xF1 + 2 * i, 2); }
+        line(C_WHITE, l.b);
+    }
+    step("THE ROM...");
+    line_check("THE ROM THERE AFTER:", check_window(4, seed_of(4)));
+    put(PG - 1, C_YELLOW, "DONE - PHOTOGRAPH THIS SCREEN");
+    show_page(0);
+    for (;;) { }
+}
+#endif
+
 int main(void)
 {
     sr_set(0xF0);                                           /* no interrupts: their handlers are in the cart */
@@ -504,6 +566,9 @@ int main(void)
     ntsc = (MARS_VDP_DISPMODE & MARS_NTSC_FORMAT) != 0;
     { Ln l; z_(&l); s_(&l, NAME); h_(&l, PACK_NONCE, 4); put(0, C_YELLOW, l.b); put(PG, C_YELLOW, l.b); }
 
+#ifdef PROBE_C
+    probe_c();
+#endif
     t_regs();
     t_rom();
     const int file = t_card();

@@ -1,26 +1,54 @@
 # x5probe - the Mega EverDrive X5 probe
 
-**Status: built, run on a PC and in ares. Not run on a console yet: nothing on this page is a measurement of an X5.**
-
 Can a 32X game use the X5's sdcard the way it uses the X7's ([../x7sd](../x7sd/README.md)), and what else does the cart
 give a game? Everything is asked in one run, on two pages of screen.
+
+## Measured on an X5 (29 Dec 2026, the owner's two videos: runs 5E05 and 5E06; one cart, one card)
+
+| | With the `SEGA SSF` header (A) |
+|---|---|
+| **The sdcard** | **answers a 32X game**: an SDHC card started, FAT32 (16 KB clusters), the file found, at the X7's addresses |
+| **Read, 16-bit auto-read, 16 moves in a row** | **829 KB/s, all 512 KB right** - 5.5 times a 1x CD-ROM |
+| Read, the X7 test's loop | 189 KB/s, right |
+| Read, 16-bit mode, a write for each word | 107 KB/s, right |
+| Read, a byte at a time | 97 KB/s, right |
+| Single sectors far apart | 1.1 ms each |
+| **Write (CMD24)** | **works**: a counter and 16 KB written into the file and read back right; the 16 KB took 533 ms, most of it this probe's own work (a byte at a time, the data made on the way: 417 ms in ares, whose card takes no time) |
+| The mapper | 4 MB right as started and with `0xC000`; a bank moves; the ROM's memory protected without the W bit, written with it (`0xE000`) |
+| **Memory** | **7 MB**: banks 8-13 written by the 68000 and read right by all three CPUs, the ROM untouched |
+| `0xA130E4` | `4069` (the X7: `400D`). `E0` `FF00`, `E6` `2F01`, `F0`-`FE` `0040`, which is also what an address with nothing there reads |
+| CTRL0 without the 32X bit (`0x8000`) | the cart still reads right, as on the X7 |
+| **An SH2 reading the cart while RV = 1** | **wrong words**: 449,857 of about 672,000 with the 68000 reading the sdcard and giving the cart back between sectors. The same words read right just before (test 8). As on the PRO; Sega's manual says the SH2 would wait. So both SH2s stay in SDRAM while the 68000 has RV = 1 |
+| Save RAM, bank 31's upper half | written and read back; **a power-off not seen yet** |
+
+| | With the `SEGA 32X` header (B) |
+|---|---|
+| The sdcard, the mapper | **not there**: a game needs `SEGA SSF` for them. 4 MB, no bank switching |
+| Save RAM, `0x200001` by `0xA130F1` | written and read back, the ROM right again after a 0; writable with `0xA130F1` = 3 too (no write protection); **a power-off not seen yet** |
+| `0xA130F3` | a 1 written there seems to bring up the save RAM as well: test 6's writes at `0x300000` were found in the save RAM by test 7, right after `F3` = 1, and the ROM was whole again after a 0 at `F1` |
+
+**B's own fault:** because of that last line its test 6 writes over the save RAM before test 7 looks for the marks, so a
+second round of B can never show a save that survived. Probe C asks that alone, and reads before it writes anything.
 
 What a dealer's table says about the X5 (dragonbox.de, not measured): 8 MB of PSRAM, 7 MB the largest ROM, 128 KB of
 battery RAM, a Lattice iCE40 FPGA, and "Extended SSF2 mapper support: **partial**" where the X7 has "yes". What "partial"
 leaves out is what this probe is for.
 
-## Two ROMs, because the header picks the cart's mapper
+## Three ROMs, because the header picks the cart's mapper
 
 | | Header | Asks |
 |---|---|---|
 | `X5PROBEA.32X` | `SEGA SSF` | all nine tests: the extended mapper, the sdcard, 7 MB of memory, saves in bank 31 |
 | `X5PROBEB.32X` | `SEGA 32X` | the same with the usual header: does the sdcard answer there too, and does the standard save RAM (`0x200001`, `0xA130F1`) keep a save? |
+| `X5PROBEC.32X` | `SEGA 32X` | the save RAM alone (one screen): four places, read before anything is written; which of `0xA130F1`-`FF` show it |
 
-    bash build.sh      -> out/X5PROBE/: both ROMs and X5SDDATA.BIN (2 MB of pattern, then a 64 KB save zone)
+    bash build.sh      -> out/X5PROBE/: the ROMs and X5SDDATA.BIN (2 MB of pattern, then a 64 KB save zone)
 
 **Run:** the folder `X5PROBE` into the sdcard's root. 32X attached, no disc. Start A, wait for DONE, photograph both
-pages (they take turns every 8 seconds); the same with B. Power off for a minute, then A and B once more: only the
-second round shows which saves survive.
+pages (they take turns every 8 seconds); the same with B, and C (one screen). Power off for a minute, then A and C once
+more: only the second round shows which saves survive. Don't copy X5SDDATA.BIN again in between: A's counter is in it.
+
+**On an X3 or an X7:** the same. Nobody here has an X3; a photograph of A's two pages on one would settle it.
 
 ## The screen
 
@@ -57,6 +85,10 @@ minute; the pages go on taking turns.
   one only after it was read and carries the zone's mark.
 - Page 1 (the sdcard) is finished and held on the screen before page 2 starts to move the cart's memory about.
 
+C's screen: `@place` and the six bytes found there (`58 35`, the run count, the place's number, the count turned over),
+`RUNS n` or `NO MARK`; `WRITTEN, READ BACK` for the four places (the first two are inside the 32 KB the header declares);
+`SHOWN BY A 1 AT` / `GONE WITH A 0 AT` the registers `0xA130xx`; the ROM behind it at the end.
+
 ## Before the console
 
 **On a PC** (`tools/hosttest.c`: the same `xs.c` against a pretend card, five FAT32 images, clusters of 512 bytes to
@@ -67,4 +99,5 @@ minute; the pages go on taking turns.
 (run 5E01, the same tests) also without a card and on the PRO's model, which has no such port. B's card tests
 are skipped there, since ares answers for the port only with the `SEGA SSF` header. Two of A's lines are red because of
 the emulator: it does not model the plain 16-bit mode, and its SH2s read rubbish from the cart while RV = 1.
-Its speeds are no speeds: a transfer takes no time in it.
+Its speeds are no speeds: a transfer takes no time in it - which is why the console's 829 KB/s beside its 853 says that
+the X5's port is about as fast as the 68000 can ask. C (run 5E07): its counts go from none to 1 over two runs in ares.

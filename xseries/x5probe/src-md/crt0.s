@@ -238,7 +238,7 @@ handle_req:
         bls     x7_sram_wr
         cmpi.w  #0x0CFF,d0
         bls     x7_fill_w
-        cmpi.w  #0x15FF,d0
+        cmpi.w  #0x16FF,d0
         bls     x7_sd
 | unknown command
         move.w  #0,0xA15120         /* done */
@@ -319,7 +319,7 @@ x7_sram_wr:
         move.w  #0,0xA15120         /* done */
         bra     main_loop
 
-| 0x0D00-0x15FF: the card, register and save commands (xs.c, run from work RAM: its .text renamed .data); sdx_dispatch
+| 0x0D00-0x16FF: the card, register and save commands (xs.c, run from work RAM: its .text renamed .data); sdx_dispatch
 | answers and clears COMM0 itself
 x7_sd:
         andi.l  #0xFFFF,d0
