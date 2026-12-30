@@ -348,7 +348,8 @@ static void c_lend(uint32_t addr, uint16_t units, uint16_t frames)
  *   0x1644 CHUNK  32 KB of LOAD.BIN, chunk COMM2, to COMM8, the SH2s waiting: COMM6 = lines
  *   0x1645 LEND   512 KB of LOAD.BIN, from COMM2 x 512 KB, to COMM8, the SH2s running on: COMM4 = ms, COMM6 = lines still
  *   0x1646 CRC    the ring as it is against the parts of the tune that should be there, both sums by the MCU: COMM6 = 1 the
- *                 same, 2 not, 0 it does not say */
+ *                 same, 2 not, 0 it does not say
+ *   0x1647 CRC    the 2 MB at 0x800000 against LOAD.BIN the same way: with the sound core in the FPGA no CPU can read that chip */
 #define RING_FCI 0x1000000UL
 #define RING     0x80000UL
 static uint32_t st_pos, st_w;           /* the tune's next byte, the ring's */
@@ -450,17 +451,19 @@ static void music(uint16_t c, uint16_t a2, uint32_t a8)
             x4 = (uint16_t)(ED_TIMER - t1);
         }
     }
-    else if (c == 0x1646) {
+    else if (c == 0x1646 || c == 0x1647) {
         /* the ring's two parts: from its start up to the last piece, and the lap before that behind it */
-        const uint32_t from[2] = { 0, st_w }, len[2] = { st_w, st_pos >= RING ? RING - st_w : 0 },
-                       at[2] = { st_pos - st_w, st_pos - RING };
+        const int chip2 = c == 0x1647;
+        const uint32_t from[2] = { chip2 ? 0x800000UL : RING_FCI, RING_FCI + st_w },
+                       len[2] = { chip2 ? 0x200000UL : st_w, !chip2 && st_pos >= RING ? RING - st_w : 0 },
+                       at[2] = { chip2 ? 0 : st_pos - st_w, st_pos - RING };
         uint16_t k, said = 0, same = 0;
         uint8_t q;
         wait_limit = 600000UL;
-        r = open_file(1, 0);
+        r = open_file(chip2 ? 0 : 1, 0);
         for (k = 0; k < 2 && !r; k++) {
             if (!len[k]) continue;
-            ed_cmd(0x1D); put32(RING_FCI + from[k]); put32(len[k]); put32(0);
+            ed_cmd(0x1D); put32(from[k]); put32(len[k]); put32(0);
             ED_SYS = 0x02; ED_DATA = 0;
             for (n = 0; n < HALT_LIMIT / 8; n++) {
                 uint16_t s = ED_SYS; if ((s & 0xFFF8) != 0x55A8) continue;

@@ -8,7 +8,9 @@
  *   3  the SH2s run on, reading the cart, while the MCU copies: is what they read right?  4: the same with pieces of 16 KB
  *   5  2 MB loaded into the first chip as a level is (32 KB at a time, the SH2s waiting) while the music plays from the ring
  *   6  2 MB into the second chip while the music plays and the SH2s read the first
- * Every copy is checked: the ring against the file by the MCU's own sums, the 2 MB by the 68000 and both SH2s. */
+ * Every copy is checked: the ring and the second chip against the file by the MCU's own sums, the first chip by the 68000 and both SH2s.
+ * (V1, run 5E40, had the CPUs read the second chip: with the sound core they cannot - map_doomsfx.sv gives its pins to the core -
+ * so its test 6 said DATA BAD whatever was there.) */
 #include "frame.h"
 
 #define FX(o)   (*(volatile uint16_t *)(0x22000000u + (o)))
@@ -160,9 +162,11 @@ static void load(const char *what, int chip2)
     for (int k = 0; k < 30 && !err; k++) { play_frames(4); feed(0, 8); }                    /* 2 s more */
     h1 = HELD;
     fxb(0xE0);
+    uint16_t sum = 0;
+    if (chip2 && !err) { err = ask(0x1647, 0, 0); sum = COMM_W(6); }     /* (the core has that chip: the MCU's word for it) */
     reader(0);
     const uint32_t bad = JOB->bad + mbad, reads = JOB->loops + mreads;
-    const int good = !err && right2mb(chip2 ? 16 : 8);
+    const int good = !err && (chip2 ? sum == 1 : right2mb(8));
     z_(&l); s_(&l, what);
     if (err) { s_(&l, "ERR "); h_(&l, err, 4); line(C_RED, l.b); verdict_load = 0; return; }
     s_(&l, "HELD "); d_(&l, (uint32_t)(h1 - h0)); s_(&l, good ? ", DATA RIGHT" : ", DATA BAD");
@@ -177,7 +181,7 @@ static void load(const char *what, int chip2)
 int main(void)
 {
     Ln l;
-    open_screen("TOMB RAIDER MUSIC TEST 1   RUN ");
+    open_screen("TOMB RAIDER MUSIC TEST 2   RUN ");
     md(0x0600, 0x8000, 0, 0);
     step("1 CART...");
     md(0x0D00, 0, 0, 0);

@@ -35,7 +35,7 @@ V20's.
 | Compression noise, under the music | **46-57 dB** | 28-34 dB | 28-34 dB | - |
 | Read from the card | 88 KB a second, while it plays | 44 KB a second, while it plays | the whole track before it plays | - |
 | On the card, a minute | 5.3 MB | 2.6 MB | 0.7 MB | 10.6 MB |
-| Game time it takes | **3.4-3.9 % on the console** (DOOM32X_SDFX V20: 36.8-37.7 ms a second; OpenLara32X_SDFX V5: 34-39; no sample held) | 1.5-1.9 % on the console (15-19 ms a second) | none while it plays; the game stops for the load first | - |
+| Game time it takes | **3.4-3.9 % on the console** when both SH2s wait for each copy; **0.1-0.4 %** when they run on (console, 29 Dec 2026, [`../writeprobe/`](../writeprobe/README.md), `TRMUSIC1`) (DOOM32X_SDFX V20: 36.8-37.7 ms a second; OpenLara32X_SDFX V5: 34-39; no sample held) | 1.5-1.9 % on the console (15-19 ms a second) | none while it plays; the game stops for the load first | - |
 
 The noise figures are measured on four music tracks (two loud, two quiet): kit 7's 8-bit codes leave 19 to 22 dB less
 noise than the 4-bit ones - about a tenth of it.

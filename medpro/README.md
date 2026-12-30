@@ -29,6 +29,8 @@ A command is `'+'`, `'+' ^ 0xFF`, `cmd`, `cmd ^ 0xFF`, its arguments big-endian,
 | **0xCB FRD_MEM** | u32 cart address, u32 length | **the MCU copies the file into the cart's PSRAM**; the 68000 writes SYSSTAT = 2 and a 0 byte, then waits (in work RAM) for SYSSTAT `55A8` then `55A0` with bit 1 clear (krikzz's `ed_halt_app`) |
 | **0xCC FWR** | u32 length | write: a result byte before each 1 KB, then that KB through FIFODATA; STATUS at the end |
 | **0xCD FWR_MEM** | u32 cart address, u32 length | the MCU copies the cart's PSRAM into the file; started and waited for as FRD_MEM |
+| 0x1D MEM_CRC | u32 cart address, u32 length, u32 the sum to go on from (0) | a sum of the cart's memory, 4 bytes; started and waited for as FRD_MEM. The SRAM chip too. For memory the CPUs cannot read |
+| 0xD1 FCRC | u32 length, u32 the sum to go on from (0) | the same sum of the open file from its place: a result byte, then 4 bytes |
 | 0xD2 DIR_MK | path | a new folder (`00` made, `08` there already) |
 | 0xCE FCLOSE | - | close |
 | 0x31 ROM_PATH | type (0 the ROM, 1 the `.cue`) | the path: u16 length + bytes, then STATUS. krikzz: firmware v24 or newer. **No reply** from this PRO (16 and 29 Dec 2026), whose firmware is `0112` of 15 Feb 2024: keep the files in a fixed folder |
@@ -70,7 +72,8 @@ The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 
    other chip can be read (console, 29 Dec 2026, `../writeprobe/`, run 5E32: 140,352 words read from bank 1 by an SH2 while 2 MB went into
    banks 16-19, none wrong, the copy right and as fast as alone, 404 ms; into banks 8-11: 134,557 of 134,560 wrong). For that the
    68000 starts the copy (SYSSTAT = 2, the go byte), clears RV at once, and comes back with RV = 1 to look at SYSSTAT: while RV = 1 the
-   SH2s keep off the cart as ever (rule 2).
+   SH2s keep off the cart as ever (rule 2). **A copy into the 512 KB SRAM chip (the MCU's `0x1000000`) takes neither**: 0 of 25 million
+   words that both SH2s read of the first chip meanwhile were wrong (console, 29 Dec 2026, `../writeprobe/`, run 5E40).
 4. The MCU is there when a status's high byte is `A5`; its low byte is the result of the **previous** command (at the
    start, one the EverDrive's menu sent).
 5. A fixed folder for the files; don't rely on `CMD_ROM_PATH`.

@@ -71,6 +71,9 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
   chips of 8 MB. While the MCU copied 2 MB from the sdcard into the second (404 ms, every word right), an SH2 read the first:
   **140,352 words, none wrong**. The same with the copy going into the first chip: 134,557 of 134,560 wrong. So a game that lives in
   the first 8 MB can fetch its next level, music or pictures into the second while it plays.
+- **Music that costs the game next to nothing, and does not stop for a load** (console, 29 Dec 2026, the kit 7 sound core): streamed into
+  the cart's 512 KB SRAM chip while both SH2s read on, the 88 KB a second of 44,100 Hz stereo took **1 ms a second** of the game's time
+  where it had taken 33, and played through 2 MB loads into either 8 MB chip without a held sample.
 - **During play:** a 32 KB bulk copy costs ~7 ms (about 1 ms a command plus the bytes); the FIFO streams ~2.6 KB a
   frame at 60 fps with a plain loop, ~5.8 KB with 16 moves in a row, with the cart free for the CPUs.
 - **Under a game's own FPGA core:** the MCU answers and the bulk copy runs at the same speed and lands right in every
@@ -116,7 +119,7 @@ them: [doom32xsd/](doom32xsd/README.md).
 OpenLara CD32X (Tomb Raider) the same way: on the Mega EverDrive PRO with no Sega CD, the levels, pictures, movies and
 saves through the cart's MCU, and the music streamed from the sdcard through the same sound core (kit 6: the `.rbf` is
 DOOM's, unchanged - it is not tied to a game); on the X series the sdcard by SPI and the music from a disc. **On the console on the PRO
-(25 Dec 2026: 15-18 ms a second for the music, no sample held; its saves written to a file on the sdcard and kept over a power-off); from 27 Dec 2026 with the 8-bit music of kit 7 (34-39 ms a second); the X series build in the ares emulator only.** Its source: [MicroNut99/OpenLaraCD32X-REV](https://github.com/MicroNut99/OpenLaraCD32X-REV),
+(25 Dec 2026: 15-18 ms a second for the music, no sample held; V11, in ares only so far, uses the background copy above and plays on through its loads; its saves written to a file on the sdcard and kept over a power-off); from 27 Dec 2026 with the 8-bit music of kit 7 (34-39 ms a second); the X series build in the ares emulator only.** Its source: [MicroNut99/OpenLaraCD32X-REV](https://github.com/MicroNut99/OpenLaraCD32X-REV),
 branch `sdcard` (`OpenLaraCD32X/SD.md`).
 
 ## Layout
