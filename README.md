@@ -21,14 +21,15 @@ the data right every time, and without stopping the game for longer than a CD re
 | **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
 | **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself | **202 KB/s** (16-bit auto-read), 103 KB/s a byte at a time | **proven on the console**, 22 Dec 2026: [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
-| **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it | **829 KB/s** (16-bit auto-read, 16 moves in a row), 189 KB/s with the X7 test's loop, 97 KB/s a byte at a time; **writing a sector works** | **proven on the console**, 29 Dec 2026: [xseries/x5probe/](xseries/x5probe/README.md) |
+| **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **829 KB/s** (16-bit auto-read, 16 moves in a row), 189 KB/s with the X7 test's loop, 97 KB/s a byte at a time; **writing a sector works** | **proven on the console**, 29 Dec 2026: [xseries/x5probe/](xseries/x5probe/README.md) |
 | Mega EverDrive X3 | expected as the X5 (the same FPGA, by a dealer's table) | - | - | **not run**: the X5's probe is made for it too |
 | other third-party carts | most expose none | - | - | probe each one |
 
 1x CD-ROM: 150 KB/s. Every figure above was read off the console's screen; none is an estimate.
 
-**Saving on an X3, X5 or X7: press the reset button on the top of the cartridge before you switch off**, and wait for the
-cart's menu: the menu is what writes a game's save to the sdcard. [How, and which carts need it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart-before-the-power-goes-off).
+**Saving on an X3 or X7: press the reset button on the top of the cartridge before you switch off**, and wait for the cart's
+menu: the menu is what writes a game's save to the sdcard. The X5 kept its saves without it. [How, and which carts need
+it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart-before-the-power-goes-off).
 
 ## What the Pro gives a game
 

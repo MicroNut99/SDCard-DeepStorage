@@ -20,7 +20,7 @@ give a game? Everything is asked in one run, on two pages of screen.
 | CTRL0 without the 32X bit (`0x8000`) | the cart still reads right, as on the X7 |
 | **An SH2 reading the cart while RV = 1** | **wrong words**: 449,857, 449,935 and 449,943 of about 672,000 in three runs, with the 68000 reading the sdcard and giving the cart back between sectors. The same words read right just before (test 8). As on the PRO; Sega's manual says the SH2 would wait. So both SH2s stay in SDRAM while the 68000 has RV = 1 |
 | **A save written into the file on the sdcard** | **kept**: the counter read 3 at the start of the fourth run and 4 at the start of the fifth, one more each time (the owner's videos of 29 Dec 2026, 16:04 and 16:06; runs 2 and 3 not filmed) |
-| Save RAM, bank 31's upper half | **kept in the same runs**, at offsets `0`, `0x3FFA` and `0xF800`: `RUNS 3` in the fourth, `RUNS 4` in the fifth, in step with the file, so none of the four restarts lost it (which of them were the cart's reset button and which the power switch: to be told by the owner) |
+| Save RAM, bank 31's upper half | **kept in the same runs**, at offsets `0`, `0x3FFA` and `0xF800`: `RUNS 3` in the fourth, `RUNS 4` in the fifth, in step with the file, so none of the four restarts lost it. **At least one of them was the console's power switch with no press of the cart's reset button before it** (the owner): the X5 keeps this area without power, where the X7 lost it (../x7probe, run 7A08) |
 
 | | With the `SEGA 32X` header (B and C) |
 |---|---|
@@ -32,8 +32,8 @@ give a game? Everything is asked in one run, on two pages of screen.
 
 **How a save gets onto the card.** By krikzz's forum the X3 has no save chip and no battery: after saving in the game, go
 back to the menu with the reset button, wait for the file list, then switch off; the X5 and X7 are said not to need it
-(["Save function on x5 / x3"](https://krikzz.com/forum/index.php?topic=7352.0)). So a player of an X3 has to be told, and a
-power-off *without* the button is still to be tried on the X5.
+(["Save function on x5 / x3"](https://krikzz.com/forum/index.php?topic=7352.0)). So a player of an X3 has to be told. On the X5 it is
+so: a power-off without the button lost nothing.
 
 **B's own fault:** because of the `0xA130F1`-`FF` line its test 6 writes over the save RAM before test 7 looks for the marks, so a
 second round of B can never show a save that survived. Probe C asks that alone, and reads before it writes anything.
