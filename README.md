@@ -67,6 +67,10 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 ## What the Pro gives a game
 
 - **Between stages:** a 1.5 MB stage in ~0.3 s, all 14 MB of the cart's memory in ~2.8 s.
+- **While the game runs on: a load in the background, with no pause** (console, 29 Dec 2026, the stock core). The cart's 16 MB are two
+  chips of 8 MB. While the MCU copied 2 MB from the sdcard into the second (404 ms, every word right), an SH2 read the first:
+  **140,352 words, none wrong**. The same with the copy going into the first chip: 134,557 of 134,560 wrong. So a game that lives in
+  the first 8 MB can fetch its next level, music or pictures into the second while it plays.
 - **During play:** a 32 KB bulk copy costs ~7 ms (about 1 ms a command plus the bytes); the FIFO streams ~2.6 KB a
   frame at 60 fps with a plain loop, ~5.8 KB with 16 moves in a row, with the cart free for the CPUs.
 - **Under a game's own FPGA core:** the MCU answers and the bulk copy runs at the same speed and lands right in every
@@ -74,7 +78,7 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
   accelerator and still use the sdcard.
 
 The rules that come with it are in [medpro/README.md](medpro/README.md): the MCU's registers need RV = 1 on a 32X, the
-CPUs keep off the cart while a bulk copy runs, every wait has a time limit, and so on.
+CPUs keep off the 8 MB chip that a bulk copy writes to, every wait has a time limit, and so on.
 
 ## A sound core for the Mega EverDrive PRO
 
@@ -152,15 +156,11 @@ console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`
 
 ## Not known yet
 
-- **Can a game ask the PRO which file it was started from?** (`CMD_ROM_PATH`, 0x31.) It gave no answer here on 16 Dec 2026, and
-  the cart's firmware was not noted; krikzz's sample says the command needs firmware v24 or newer. A test that shows both:
-  [writeprobe/](writeprobe/README.md), `PROTEST2.32X`, not run yet. Until then the games keep their files in a folder with a fixed name.
+- **`CMD_ROM_PATH` (0x31), a game asking the PRO which file it was started from, with a newer firmware.** On this PRO it gives no
+  answer: its firmware is version `0112` of 15 Feb 2024 (read with `CMD_SYS_INF`, 29 Dec 2026), and krikzz's sample says the command
+  needs v24.xxxx or newer (the first of the date-numbered ones). Until then the games keep their files in a folder with a fixed name.
 - One PRO, one X7, one X5, and one or two sdcards so far.
-- **Loading from the sdcard while the game runs on, without a pause.** The PRO's own processor (the MCU) copies from the sdcard
-  into the cart's memory, and meanwhile the 32X's processors read nonsense from the cart, so a game has to stop for it (7 ms for
-  32 KB). But the 16 MB are two chips, and by krikzz's RTL a copy only takes the one it writes to: a game in the
-  first 8 MB may be able to run on while the second 8 MB are filled, with no new FPGA core. Every copy measured here went into the
-  first chip. `PROTEST2.32X` asks this too. (A core that shares one chip between both, as his MegaColor player's, is the other way.)
+- Loading in the background (below) in a whole game, with a game's own FPGA core, and into the 512 KB SRAM chip.
 
 ## Licence
 

@@ -61,10 +61,16 @@ screen (the X7 / X5's has two pages that take turns). About 2 minutes on an X7, 
 **Saves over a power-off (X7):** run it a second time. Once with the reset button on the cart and the menu before the power goes
 off, once without: page 2's test 7 shows the count bank 31 kept beside the count in the file.
 
-**`PROTEST2.32X`** (`ONLY=path bash build.sh`; the PRO, from any folder; it reads `/PROWRITE/PWDATA.BIN`; about 10 seconds): the cart's
-firmware version and whether it tells a game which file it was started from (`CMD_ROM_PATH`); and whether an SH2 can read the cart's
-first 8 MB while the MCU copies from the sdcard into the second 8 MB (`7 LOAD, CHIP 2`), with the first 8 MB for comparison
-(`8 LOAD, CHIP 1`). `SH2 MEANWHILE 0 BAD` is the answer looked for. Not run on a console yet; ares gives rubbish for both by its model.
+**`PROTEST2.32X`** (`ONLY=path bash build.sh`; the PRO, from any folder; it reads `/PROWRITE/PWDATA.BIN`; half a minute). **On the console,
+29 Dec 2026 (the owner's video of 18:46, run 5E32, the stock core):**
+
+| | |
+|---|---|
+| The cart's firmware (`CMD_SYS_INF`) | version `0112`, 15 Feb 2024; hardware `0001`, boot `0101`, device `18` |
+| `CMD_STATUS2` ("supported since fw v24.xxxx") | no answer |
+| `CMD_ROM_PATH`, twice as krikzz's library and once without its type byte | **no answer** in 4.2 s each; the MCU answers the next command (`A500`) |
+| **2 MB from the sdcard into banks 16-19 (the second chip) while an SH2 reads bank 1 (the first)** | the copy right, 404 ms; **the SH2: 0 wrong of 140,352 words** |
+| The same into banks 8-11 (the first chip) | the copy right, 404 ms; the SH2: 134,557 wrong of 134,560 |
 
     bash build.sh        -> out/XWRITE/ and out/PROWRITE/, each with its data file (no game data)
 

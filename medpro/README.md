@@ -31,7 +31,7 @@ A command is `'+'`, `'+' ^ 0xFF`, `cmd`, `cmd ^ 0xFF`, its arguments big-endian,
 | **0xCD FWR_MEM** | u32 cart address, u32 length | the MCU copies the cart's PSRAM into the file; started and waited for as FRD_MEM |
 | 0xD2 DIR_MK | path | a new folder (`00` made, `08` there already) |
 | 0xCE FCLOSE | - | close |
-| 0x31 ROM_PATH | type (0 the ROM, 1 the `.cue`) | the path: u16 length + bytes, then STATUS. krikzz: firmware v24 or newer. **No reply** here on 16 Dec 2026, the firmware not noted: keep the files in a fixed folder |
+| 0x31 ROM_PATH | type (0 the ROM, 1 the `.cue`) | the path: u16 length + bytes, then STATUS. krikzz: firmware v24 or newer. **No reply** from this PRO (16 and 29 Dec 2026), whose firmware is `0112` of 15 Feb 2024: keep the files in a fixed folder |
 
 The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 banks a chip, two chips).
 `probe/src-md/edio.c` is a working client: krikzz's protocol with a time limit on every wait.
@@ -46,7 +46,7 @@ The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 
 | Bulk, card -> PSRAM | **2 MB in 404 ms, ~5,000 KB/s**; 32 KB in 7 ms, 128 KB in 26 ms | **7 MB in 1,400-1,414 ms, 5,067-5,074 KB/s**; 512 KB in 101 ms |
 | Bulk data | right for the 68000 and both SH2s | **right in every 64 KB block**, five runs; right in all 16 copies made while the core was working |
 | FIFO, card -> 68000 RAM | **157 KB/s** (256 KB in 1,626 ms) | **156-157 KB/s**, right |
-| SH2 cart reads during a bulk copy | **all wrong** (`D0D0`), even with RV = 0; the copy not harmed | - |
+| SH2 cart reads during a bulk copy **into the same 8 MB chip** | **all wrong** (`D0D0`), even with RV = 0; the copy not harmed | - |
 
 **29 Dec 2026, stock core ([../writeprobe/](../writeprobe/README.md), run 5E21), all read back and right:**
 
@@ -66,7 +66,11 @@ The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 
    `move.b #0,0xA15107`, never gcc's `clr.b` (the 68000's clr reads before it writes).
 2. While RV = 1, both SH2s keep off the cart (their reads are garbage). SH2 code for those moments in SDRAM, interrupts
    masked or their handlers in SDRAM.
-3. **While a bulk copy runs, both SH2s keep off the cart too**, whatever RV is.
+3. **While a bulk copy runs, both SH2s keep off the chip it writes to**, whatever RV is: banks 0-15 are one, 16-27 the other. The
+   other chip can be read (console, 29 Dec 2026, `../writeprobe/`, run 5E32: 140,352 words read from bank 1 by an SH2 while 2 MB went into
+   banks 16-19, none wrong, the copy right and as fast as alone, 404 ms; into banks 8-11: 134,557 of 134,560 wrong). For that the
+   68000 starts the copy (SYSSTAT = 2, the go byte), clears RV at once, and comes back with RV = 1 to look at SYSSTAT: while RV = 1 the
+   SH2s keep off the cart as ever (rule 2).
 4. The MCU is there when a status's high byte is `A5`; its low byte is the result of the **previous** command (at the
    start, one the EverDrive's menu sent).
 5. A fixed folder for the files; don't rely on `CMD_ROM_PATH`.
