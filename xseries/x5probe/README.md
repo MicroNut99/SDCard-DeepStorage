@@ -3,7 +3,7 @@
 Can a 32X game use the X5's sdcard the way it uses the X7's ([../x7sd](../x7sd/README.md)), and what else does the cart
 give a game? Everything is asked in one run, on two pages of screen.
 
-## Measured on an X5 (29 Dec 2026, the owner's six videos: run 5E05 three times, 5E06, and 5E07 twice; every speed the same each time; one cart, one card)
+## Measured on an X5 (29 Dec 2026, the owner's six videos: run 5E05 three times, 5E06, and 5E07 twice; every read speed the same each time; one cart, one card)
 
 | | With the `SEGA SSF` header (A) |
 |---|---|
