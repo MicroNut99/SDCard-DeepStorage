@@ -57,7 +57,7 @@ pages (they take turns every 8 seconds); the same with B, and C (one screen). Th
 menu, and A and C once more: the second round shows whether the menu kept the saves. A third round after a power-off with
 no button before it shows whether the battery does. Don't copy X5SDDATA.BIN again in between: A's counter is in it.
 
-**On an X3 or an X7:** the same. Nobody here has an X3; a photograph of A's two pages on one would settle it.
+**On an X3 or an X7:** the same. For an X3 with no 32X there is [../x3probe](../x3probe/README.md) (run on one, 30 Dec 2026).
 
 ## The screen
 

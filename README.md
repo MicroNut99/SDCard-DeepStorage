@@ -4,9 +4,9 @@
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
 **Proven on the console: the Mega EverDrive PRO (reading, writing, making files and folders), the Mega EverDrive X5**
-(reading at 932 KB/s, writing) **and the Mega EverDrive X7** (reading at 939 KB/s, writing).
-**Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the sdcard. The X3 is expected to be as the X5
-(nobody here has one), and other third-party carts are next; until their probe has run on a console, nothing here applies
+(reading at 932 KB/s, writing), **the Mega EverDrive X7** (reading at 939 KB/s, writing) **and, for a Genesis game, the Mega
+EverDrive X3** (reading at 876 KB/s, writing; not run with a 32X yet).
+**Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the sdcard. Other third-party carts are next; until their probe has run on a console, nothing here applies
 to them.
 
 ## The bar
@@ -22,13 +22,14 @@ the data right every time, and without stopping the game for longer than a CD re
 | **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself, 14 MB of it | **939 KB/s** (16-bit auto-read, 16 moves in a row), 218 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 254 KB/s** a sector at a time, **618 KB/s** with one command for many | **proven on the console**, 22 and 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
 | **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **932 KB/s** (16-bit auto-read, 16 moves in a row), 217 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 196 KB/s** a sector at a time, **694 KB/s** with one command for many | **proven on the console**, 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x5probe/](xseries/x5probe/README.md) |
-| Mega EverDrive X3 | expected as the X5 (the same FPGA, by a dealer's table) | - | - | **not run**: [xseries/x3probe](xseries/x3probe/README.md) is made for it, for a Genesis with no 32X |
+| **Mega EverDrive X3** | yes: as the X5 and X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; no save chip of its own | **876 KB/s** (16-bit auto-read, 16 moves in a row; the X5 made 829 in the same test), 191 KB/s with a slower loop, 98 KB/s a byte at a time; **writes**: right, the speed not measured | **proven on the console for a Genesis game**, 30 Dec 2026: [xseries/x3probe/](xseries/x3probe/README.md). With a 32X: not run |
 | other third-party carts | most expose none | - | - | probe each one |
 
 1x CD-ROM: 150 KB/s. Every figure above was read off the console's screen; none is an estimate.
 
-**Saving on an X3 or X7: reset before you switch off** - with the button on the top of the cartridge, or on an X3 without one the
-console's RESET - and wait for the cart's menu: the menu is what writes a game's save to the sdcard. The X5 kept its saves without it. [How, and which carts need
+**Saving on an X3 or X7: press the reset button on the top of the cartridge before you switch off**, and wait for the cart's
+menu: the menu is what writes a game's save to the sdcard. The X5 kept its saves without it. A game that writes its own file on the
+sdcard needs none of this: that save was kept on all three. [How, and which carts need
 it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart-before-the-power-goes-off).
 
 ## What that means in a game
@@ -62,6 +63,7 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
   there the X7 and the X5 are faster.
 - **The PRO's save** is the file opened (5-6 ms), written and closed (3-6 ms). The X7 and X5 know where the file is on the card
   and write at once.
+- **The X3 is not in the chart**: it has run the first probe only (876 KB/s, where the X5 made 829), not the test the bars come from.
 - The chart is made by [`charts/make_speed_chart.py`](charts/make_speed_chart.py): a new measurement goes in there.
 
 ## What the Pro gives a game

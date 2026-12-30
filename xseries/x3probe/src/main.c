@@ -431,7 +431,7 @@ static void cmp_reg(const char *what, uint16_t v, uint16_t x5, uint16_t x7)
 {
     const int same = (uint8_t)v == (uint8_t)x5;
     Ln l; z_(&l); s_(&l, what); h_(&l, v, 4); s_(&l, "  X5 "); h_(&l, x5, 4);
-    s_(&l, v == x5 ? "  SAME" : same ? "  LOW BYTE" : (uint8_t)v == (uint8_t)x7 && x7 ? "  AS X7" : "  DIFFERENT");
+    s_(&l, v == x5 ? "  SAME" : same ? "  LOW BYTE" : (uint8_t)v == (uint8_t)x7 && x7 ? "  AS X7" : "  OTHER");
     line(same ? C_GREEN : C_YELLOW, l.b);
     same_n += same; same_of++;
 }

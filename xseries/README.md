@@ -1,5 +1,9 @@
 # Mega EverDrive X series (X3, X5, X7): the sources, and what the probes measured
 
+**Measured on an X3 (30 Dec 2026, [x3probe/](x3probe/README.md), run 5E5A, three times; a Genesis with no 32X):** the X7's registers,
+7 MB of memory, the sdcard at **876 KB/s** with every word right, **and written** (CMD24): the count in the file went 0, 1, 2, 3 over
+the cart's reset button and a power-off. It has no save memory of its own: bank 31's upper half is bank 15's.
+
 **Measured on an X5 (29 Dec 2026, [x5probe/](x5probe/README.md)):** the X7's registers, 7 MB of memory, and the sdcard at
 **829 KB/s** with every word right, **and written** (CMD24). With the X7's test the same day ([../writeprobe/](../writeprobe/README.md)): read at
 **932 KB/s**, written at 196 KB/s (a sector at a time) to 694 KB/s (one command for many), every byte right.
@@ -9,8 +13,7 @@
 the 68000 and read right by all three CPUs; an SH2 that reads the cart while RV = 1 gets wrong words, as on the X5.
 
 **Measured on an X7 (22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
-202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X3: no
-probe has run; it is expected to be as the X5.
+202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md).
 
 ## The registers (krikzz's `extended_ssf-v2.txt`, proven on the X7)
 
@@ -19,7 +22,7 @@ They answer with `SEGA SSF` in the ROM's header and, on a 32X, only with RV = 1.
 | Register | |
 |---|---|
 | `0xA130E0` | the SD card's SPI data. A write clocks a byte out and one in; a read gives the byte that came in. In the auto-read mode a read gives a word and fetches the next two bytes; the first read of the mode is a dummy, and the mode takes the sector's CRC itself |
-| `0xA130E4` | status: `0x400D` on this X7 with an SDHC card, `0x4069` on this X5 (one cart of each): a way to tell them apart |
+| `0xA130E4` | status: `0x400D` on this X7 with an SDHC card, `0x4069` on this X5, `0x4079` on this X3 (one cart of each): a way to tell them apart |
 | `0xA130E6` | config: bit 0 = 1 the card not selected; bits 1 + 2 the 16-bit auto-read mode |
 | `0xA130F0` | the mapper's control: `0xC000` (P + X, the 32X mode), `0xE000` with the PSRAM's write bit |
 | `0xA130F2`-`FE` | the 512 KB bank in windows 1-7 |
@@ -51,19 +54,19 @@ The X series keeps a game's save in memory on the cart and its **menu** writes i
 on every one of them:
 
 1. Save in the game.
-2. **Press the reset button on the top of the cartridge** (not the power switch): the cart goes back to its menu. An X3's owner
-   says his has the button too; a dealer's table and the release notes say an X3 has none: then it is the console's RESET.
+2. **Press the reset button on the top of the cartridge** (not the power switch): the cart goes back to its menu. All
+   three have the button, the X3 too (the owner pressed it between two filmed runs: `OS init...`, then the list of files).
 3. Wait until the menu shows the list of files again. Now the power can go off.
 
 | Cart | |
 |---|---|
-| X3 | **needed**: no save chip and no battery, the save is lost if the power goes off first. Reset with the cart's button if it has one, or the console's RESET. The release notes (v3.15) say an X3 leaves 32X DOOM only by a power cycle (krikzz's forum, [topic 7352](https://krikzz.com/forum/index.php?topic=7352.0)) |
+| X3 | **needed**: no save chip and no battery, the save is lost if the power goes off first. The probe agrees: what is written to bank 31 lands in the last 256 KB of the ROM's own memory (x3probe). Not tried here: a save there over the button or the power switch. The release notes (v3.15) say an X3 leaves 32X DOOM only by a power cycle (krikzz's forum, [topic 7352](https://krikzz.com/forum/index.php?topic=7352.0)) |
 | X5 | **not needed**: its saves were still there after the console was switched off with the power switch and no reset before it (console, 29 Dec 2026; the owner's word for the switch, the counts of [x5probe/](x5probe/README.md)'s five runs for the saves - the area a `SEGA SSF` game uses, bank 31). With the button and the menu they are kept too (probe C, the usual header) |
 | X7 | the instructions name the button too (the owner). Here a power-off with no reset before it on record lost the save area a `SEGA SSF` game uses ([x7probe/](x7probe/README.md), run 7A08) |
 
-**For a game's readme:** tell the player to reset before switching off (the cart's button, or on an X3 without one the console's RESET): an X3 must, and it does no
-harm on the others.
-**For a game that writes its own file on the card** (CMD24, proven on the X5 and the X7): the save is on the card as soon as the write is
+**For a game's readme:** tell the player to press the cart's reset button before switching off: an X3 must, and it does no harm on the
+others.
+**For a game that writes its own file on the card** (CMD24, proven on the X3, the X5 and the X7): the save is on the card as soon as the write is
 done, and none of this is needed.
 
 ## What the public sources said (before the probes)
@@ -76,8 +79,8 @@ done, and none of this is needed.
 - The X7's bank 31 with the reset button and the menu **before** the power goes off. Lost at every power-off so far (run 7A08, and
   twice with writeprobe, 29 Dec 2026; in the filmed one the owner used the power switch first and the button after it, which is
   the wrong way round for a save).
-- The X3: nothing measured; [x3probe/](x3probe/README.md) is ready (a Genesis with no 32X). By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
-  with the ROM's memory.
+- The X3 with a 32X: the SH2s reading it with RV = 0, and everything a 32X game does. The one here is wired inside a Genesis and
+  is off while anything is in the console's slot. Its writing speed too (the probe's 16 KB is mostly the probe's own work).
 - More than one X7 and more than one SDHC card.
 
 ## Sources

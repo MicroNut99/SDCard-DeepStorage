@@ -1,6 +1,37 @@
 # x3probe - the Mega EverDrive X3 probe, on a Genesis with no 32X
 
-**Not run on a console yet** (30 Dec 2026). Is the X3 the X5's hardware, for a game that keeps its files on the sdcard?
+Is the X3 the X5's hardware, for a game that keeps its files on the sdcard? **Yes, in everything asked without a 32X, but for its
+save memory.**
+
+## Measured on an X3 (30 Dec 2026, run 5E5A, one video: power on, test, the X3's reset button, test, power off, test; one cart, one card)
+
+| | The X3, the same in all three runs | The X5 |
+|---|---|---|
+| **The sdcard** | **answers a game**, with the X5's and X7's registers: SDHC, FAT32 (16 KB clusters), the file found | the same |
+| **Read, 16-bit auto-read, 16 moves in a row** | **876 KB/s, all 512 KB right** (35 frames) | 829 KB/s (37 frames) |
+| Read, the X7 test's loop | 191 KB/s, right | 189 |
+| Read, 16-bit mode, a write for each word | 108 KB/s, right | 107 |
+| Read, a byte at a time | 98 KB/s, right | 97 |
+| Single sectors far apart | 1.1 ms each | 1.1 ms |
+| **Write (CMD24)** | **works, and is kept**: the count in the file `0 -> 1`, over the X3's reset button `1 -> 2`, over a power-off `2 -> 3`; 16 KB right each time, 450, 667 and 450 ms, most of it the probe's own work | works, 450 to 533 ms |
+| The mapper | 4 MB right as started and with `0x8000`; a bank moves; the ROM's memory protected without the W bit, written with it | the same |
+| **Memory** | **7 MB**: banks 8-13 written and read right, the ROM untouched | the same |
+| The 32X bit (`0xC000`) | the cart still reads right | the same |
+| **Save memory** | **none of its own: bank 31's upper half is bank 15 from `0x40000`**, the last 256 KB of the 8 MB, both bytes writable | a chip that keeps its bytes without power |
+| `0xA130E4` | **`4079`** | `4069` (the X7: `400D`) |
+| `0xA130E6` | `EF01` | `2F01` |
+| `0xA130D0`-`D4`, `E8`, `EA`, `F0`-`FE` | the bus: nothing answers a read | |
+
+So the screen's last line was `AS THE X5: 8 OF 9`; the ninth is the status register, one bit away (`79` for `69`).
+
+**For a game:** a file on the sdcard is a save an X3 keeps, at once, over the button and the power switch. Bank 31 is not a place
+of its own there: a game that puts data in bank 15 writes over it, and with no battery it does not outlast the power (the marks
+were taken out again at once: a save left there was not tried). **Not known:** the X3 on a 32X, the SH2s reading it with RV = 0.
+
+**The reset button:** this X3 has one, and it goes to the cart's menu (`OS init...`, then the list of files, the folder kept). After the
+power-off the menu started at the card's root.
+
+## The probe
 
 The one X3 at hand is wired to the motherboard of a Genesis model 2: a 32X goes into the console's slot, and the X3 is off
 while anything is in there. So this is a plain Genesis ROM. That leaves little out: the sdcard is the 68000's business
@@ -35,7 +66,7 @@ uses answered alike, not that the chips are the same.
 
 Everything runs from work RAM, every wait has a limit, and the card's file system is never written: only the save zone's
 sectors inside X3SDDATA.DAT, each after it was read and carries the zone's mark. Banks 14 and 15 are read, never
-written. The header declares no save RAM, so the cart's menu keeps no save for it.
+written. The header declares no save RAM, so the cart's menu keeps no save for it. (The three runs left the card in order: the menu listed it and started the probe each time.)
 
 ## Before the console
 
