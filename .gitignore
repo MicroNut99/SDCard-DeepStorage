@@ -11,3 +11,5 @@ xseries/x7probe/out/
 xseries/x7sd/out/
 xseries/x5probe/out/
 __pycache__/
+writeprobe/out/
+writeprobe/build/

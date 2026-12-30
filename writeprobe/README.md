@@ -1,0 +1,59 @@
+# writeprobe - how fast can a game write the sdcard?
+
+Two ROMs, one for the Mega EverDrive X7 / X5 and one for the PRO. **Not run on a console yet.**
+
+| Sdcard folder | Start | Cart |
+|---|---|---|
+| `XWRITE/` | `XWRITE1.32X` | X7, X5 |
+| `PROWRITE/` | `PROWRITE1.32X` | PRO |
+
+32X attached, no disc. Copy the folder to the sdcard's root, start the ROM from the menu, wait for DONE, photograph the
+screen (the X7 / X5's has two pages that take turns). About 2 minutes on an X7, less on the others.
+
+**Saves over a power-off (X7):** run it a second time. Once with the reset button on the cart and the menu before the power goes
+off, once without: page 2's test 7 shows the count bank 31 kept beside the count in the file.
+
+    bash build.sh        -> out/XWRITE/ and out/PROWRITE/, each with its data file (no game data)
+
+## What is measured, X7 / X5 (`src/main_x.c`, `src-md/xs.c`)
+
+| Line | |
+|---|---|
+| `1 CART` | `0xA130E4`: `400D` an X7, `4069` an X5; the sdcard's own name, maker and size; the file |
+| `2 READ` | a byte at a time; the loop `../xseries/x7sd` used (202 KB/s on the X7); **16 moves in a row (829 KB/s on the X5, not tried on the X7)**; the same straight into the cart's memory. Each timed, then again with every word checked |
+| `3 WRITE` | 32 KB with a command for each sector (CMD24) and 64 KB with one for all (CMD25), each a byte at a time, in the 16-bit mode with the ready bit waited for, and 16 moves in a row. All of it read back. `MAX` the slowest sector |
+| `CARD BUSY A SECTOR` | how long the card itself took, with a command each / one for all: that part no loop makes faster |
+| `4 SAVE` | 512 bytes; 8 KB with a command for each sector / with one |
+| `5 RUNS IN THE FILE` | a count kept in the file, one more each run |
+| `6 BANKS` | X7: 8-27 (14 MB); any other cart: 8-13 (7 MB). Banks 28-31 are never touched |
+| `7 SAVE RAM` | bank 31's upper half, three places: the count found there and the file's |
+| `8 TOGETHER` | the 68000 reads the sdcard while an SH2 reads the cart |
+
+A write that goes wrong: `BAD n @sector/byte +m`, m the bytes the card was still waiting for (words the port lost), or `ERR`. The
+only sectors ever written are the 257 of the save zone inside `XWDATA.BIN`, after each one was seen to carry its mark; the
+card's file system is never written.
+
+## What is measured, PRO (`src/main_pro.c`, `src-md/ed.c`)
+
+| Line | |
+|---|---|
+| `2 READ` | 2 MB by the cart's MCU into the cart (5,000 KB/s before); 256 KB through the FIFO by the 68000 (157 KB/s before) and with 16 moves in a row (`X16`), not tried before |
+| `3 BY THE 68000` | written through the FIFO (`CMD_F_FWR`) into the file as it is: open + write + close in ms, then the writing alone in KB/s. Ten saves of 8 KB: the quickest and the slowest |
+| `4 BY THE MCU` | the cart's memory written into the file (`CMD_F_FWR_MEM`), 8 KB to 2 MB; the 2 MB loaded back and checked |
+| `5 A NEW FILE` | made by the game, 512 KB, then 64 KB more at its end; a folder (`00` made, `08` there already) and a file in it |
+| `6 RUNS IN THE FILE` | a count kept in the file |
+
+The times are the MCU's own milliseconds. Written: `PWDATA.BIN` past its first 2 MB, `NEWFILE.BIN` and `NEWDIR/A.BIN`, all in
+`/PROWRITE/`.
+
+## Before the console
+
+- **On a PC** (`tools/hosttest_x.c`, `gcc -O1 -DHOSTTEST`): `xs.c` against a pretend card on four FAT32 images (clusters of 512
+  bytes to 32 KB, the file in one piece and in many, in the folder, the root and another folder): every way of writing read
+  back right, the count 0 then 1, 257 sectors of the whole card changed. With a port that loses every 37th word: seen as wrong,
+  and the card still answers afterwards.
+- **In ares** (branch `sdwrite` of MicroNut99/ares_android: the X7's 16-bit writes and the PRO's `FWR_MEM` added to its models for
+  this): both reach DONE, twice in a row, and without the file or the sdcard. Its speeds are no speeds.
+
+Made from the X5 probe and the PRO's probe: krikzz's protocol under his MIT licence ([LICENSE-krikzz.md](LICENSE-krikzz.md)),
+Chilly Willy's start-up code ([LICENSE-ChillyWilly.md](LICENSE-ChillyWilly.md)).

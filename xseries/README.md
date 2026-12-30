@@ -66,6 +66,7 @@ done, and none of this is needed.
 
 ## Still open
 
+- **[../writeprobe](../writeprobe/README.md) asks the first two on an X7** (built 29 Dec 2026, not run yet).
 - Writing to the card (CMD24) on an **X7**: it works on the X5 (x5probe, run 5E05), with the same registers.
 - The fast loop (16 `move.w` in a row, 829 KB/s on the X5) on an X7: its probe only ran the slower loop (202 KB/s).
 - The X3: nothing measured. By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
