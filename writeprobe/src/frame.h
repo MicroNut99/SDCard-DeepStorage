@@ -171,7 +171,7 @@ static void md(uint16_t cmd, uint16_t a2, uint32_t a8, uint16_t a12)
 {
     last_cmd = cmd;
     if (md_park(cmd, a2, a8, a12)) return;
-    Ln l; z_(&l); s_(&l, "68000 NO ANSWER, CMD "); h_(&l, cmd, 4); s_(&l, " (2 PAGES)");
+    Ln l; z_(&l); s_(&l, "68000 NO ANSWER, CMD "); h_(&l, cmd, 4); 
     the_end(C_RED, l.b, l.b);
 }
 

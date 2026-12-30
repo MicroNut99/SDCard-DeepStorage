@@ -61,6 +61,9 @@ screen (the X7 / X5's has two pages that take turns). About 2 minutes on an X7, 
 **Saves over a power-off (X7):** run it a second time. Once with the reset button on the cart and the menu before the power goes
 off, once without: page 2's test 7 shows the count bank 31 kept beside the count in the file.
 
+**`PROPATH1.32X`** (`ONLY=path bash build.sh`; the PRO, from any folder, no data file, a few seconds): shows the cart's firmware version
+and asks it which file the game was started from (`CMD_ROM_PATH`). Not run on a console yet.
+
     bash build.sh        -> out/XWRITE/ and out/PROWRITE/, each with its data file (no game data)
 
 ## What is measured, X7 / X5 (`src/main_x.c`, `src-md/xs.c`)

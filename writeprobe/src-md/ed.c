@@ -20,6 +20,12 @@
  *   0x1600 STORE  the MCU copies COMM12 x 4 KB of the cart's memory at COMM8 into the file (FWR_MEM)
  *   0x1601 FOLDER the folder /PROWRITE/NEWDIR made (DIR_MK)
  *   0x1602 COUNT  1 KB at the open file's place: its run count read (COMM8), one more written there and read back (COMM12 = 1)
+ * For the path test (src/main_path.c):
+ *   0x1603 SYSINF the cart's own versions (CMD_SYS_INF, 64 bytes): COMM6 = bytes that came
+ *   0x1604 STAT2  CMD_STATUS2, 4 bytes ("since fw v24"): COMM6 = bytes that came
+ *   0x1610 PATH   CMD_ROM_PATH, type 0, as krikzz's library; 0x1611 the same without its type byte: COMM6 = the length that
+ *                 came (0xFFFF nothing in about 3 s), COMM8 = the raw status after it
+ *   0x162k BYTES  12 bytes of what came, from k x 12 on, in COMM2-COMM12
  */
 #include <stdint.h>
 
@@ -35,7 +41,7 @@ typedef volatile uint32_t vu32;
 /* (move.b, never gcc's clr.b: the 68000's clr reads before it writes - seen on the console) */
 #define RV_ON()   __asm__ volatile("move.b #1,0xA15107" ::: "memory")
 #define RV_OFF()  __asm__ volatile("move.b #0,0xA15107" ::: "memory")
-#define WAIT_LIMIT 2000000UL        /* ~10 s: a write can wait for the card */
+static uint32_t wait_limit = 2000000UL;                          /* ~10 s: a write can wait for the card */
 #define HALT_LIMIT 9000000UL        /* ~60 s: the MCU's copy */
 #define NOANS      0xEE02
 
@@ -63,7 +69,7 @@ static int ed_rd(void *p, uint16_t n, int fast)
         uint32_t w = 0;
         uint16_t k;
         while (((k = ED_FSTAT) & 0x8000) || (k & 0x7FF) == 0)
-            if (++w > WAIT_LIMIT) return -1;
+            if (++w > wait_limit) return -1;
         k &= 0x7FF;
         if (k > n) k = n;
         n -= k;
@@ -105,6 +111,7 @@ static void c_init(void)
     uint16_t a, b, r;
     uint8_t z = 0;
     const uint16_t sys = ED_SYS, fst = ED_FSTAT;
+    wait_limit = 300000UL;                                       /* (about 1.5 s: is there an MCU at all?) */
     ed_flush();
     (void)ed_status(); a = last_raw;
     ed_flush();
@@ -115,6 +122,7 @@ static void c_init(void)
         r = ed_status();
         if (r) { ed_cmd(0xC0); (void)ed_status(); ed_cmd(0xC5); ed_wr(&z, 1); ed_str(n_root); r = ed_status(); }
     }
+    wait_limit = 2000000UL;
     done((b >> 8) == 0xA5 || (b >> 8) == 0x5A ? 0 : NOANS);
     COMMW(4) = a; COMMW(6) = b; COMMW(8) = r; COMMW(10) = sys; COMMW(12) = fst;
 }
@@ -244,6 +252,39 @@ static void c_count(uint32_t place)
     COMMW(12) = ok;
 }
 
+/* n bytes one by one until none comes: how many did */
+static uint16_t ed_some(uint8_t *d, uint16_t n) { uint16_t k; for (k = 0; k < n && !ed_rd(d + k, 1, 0); k++) ; return k; }
+static void c_ask(uint8_t c, uint16_t n)
+{
+    uint16_t i, k;
+    for (i = 0; i < 128; i++) buf[i] = 0;
+    wait_limit = 300000UL;
+    ed_cmd(c);
+    k = ed_some(buf, n);
+    done(k == n ? 0 : NOANS);
+    COMMW(6) = k;
+    wait_limit = 2000000UL;
+}
+static void c_path(int bare)
+{
+    uint16_t i, n = 0xFFFF, r = NOANS;
+    uint8_t type = 0;
+    for (i = 0; i < 128; i++) buf[i] = 0;
+    ed_flush();
+    wait_limit = 600000UL;
+    ed_cmd(0x31);
+    if (!bare) ed_wr(&type, 1);
+    if (!ed_rd(&n, 2, 0)) {
+        if (n && n <= 512 && !ed_rd(buf, n, 0)) r = 0;
+    } else n = 0xFFFF;
+    done(r);
+    if (!r) r = ed_status(); else { ed_flush(); (void)ed_status(); }
+    COMMW(6) = n;
+    COMMW(8) = last_raw;
+    if (!COMMW(2) && r) COMMW(2) = r;
+    wait_limit = 2000000UL;
+}
+
 void sdx_dispatch(uint16_t c)
 {
     const uint16_t a2 = COMMW(2), a12 = COMMW(12);
@@ -266,7 +307,11 @@ void sdx_dispatch(uint16_t c)
     else if (c == 0x1600) { ed_cmd(0xCD); put32(a8); put32((uint32_t)a12 << 12); done(ed_go()); }
     else if (c == 0x1601) { ed_cmd(0xD2); ed_str(n_dir); done(ed_status()); }
     else if (c == 0x1602) c_count(a8);
-    if (COMMW(2) == NOANS) ed_flush();
+    else if (c == 0x1603) c_ask(0x26, 64);
+    else if (c == 0x1604) c_ask(0x40, 4);
+    else if (c == 0x1610 || c == 0x1611) c_path(l & 1);
+    else if ((c & 0xFFF0) == 0x1620) { uint16_t i; for (i = 0; i < 6; i++) COMMW(2 + i * 2) = ((uint16_t *)buf)[(l & 15) * 6 + i]; }
+    if (COMMW(2) == NOANS && c < 0x1603) ed_flush();
     RV_OFF();
     COMMW(0) = 0;
 }

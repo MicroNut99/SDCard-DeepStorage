@@ -31,7 +31,7 @@ A command is `'+'`, `'+' ^ 0xFF`, `cmd`, `cmd ^ 0xFF`, its arguments big-endian,
 | **0xCD FWR_MEM** | u32 cart address, u32 length | the MCU copies the cart's PSRAM into the file; started and waited for as FRD_MEM |
 | 0xD2 DIR_MK | path | a new folder (`00` made, `08` there already) |
 | 0xCE FCLOSE | - | close |
-| 0x31 ROM_PATH | - | **no reply** on the firmware measured: keep the files in a fixed folder |
+| 0x31 ROM_PATH | type (0 the ROM, 1 the `.cue`) | the path: u16 length + bytes, then STATUS. krikzz: firmware v24 or newer. **No reply** here on 16 Dec 2026, the firmware not noted: keep the files in a fixed folder |
 
 The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 banks a chip, two chips).
 `probe/src-md/edio.c` is a working client: krikzz's protocol with a time limit on every wait.

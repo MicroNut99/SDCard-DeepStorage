@@ -1,5 +1,5 @@
 # the sdcard write probes
-#   make ROOTDIR=/opt/toolchains/sega PACK_NONCE=0x1234 CART=x|pro   -> probe.32x (512 KB: bank 0)
+#   make ROOTDIR=/opt/toolchains/sega PACK_NONCE=0x1234 CART=x|pro|path   -> probe.32x (512 KB: bank 0)
 #   build.sh then adds the pattern banks with tools/pad_markers.py (the same nonce)
 ROOTDIR ?= /opt/toolchains/sega
 SHROOT  ?= $(ROOTDIR)
@@ -22,7 +22,7 @@ CCFLAGS  = -D__32X__ -m2 -mb -O2 -Wall -c -fomit-frame-pointer -std=gnu99
 PACK_NONCE ?= 0x1234
 CCFLAGS += -DPACK_NONCE=$(PACK_NONCE)
 ASFLAGS  = --big
-ifeq ($(CART),pro)
+ifneq ($(CART),x)
 ASFLAGS += --defsym PRO=1
 endif
 # probe.ld: only the start-up stays in the cart, everything else runs from SDRAM

@@ -1,4 +1,4 @@
-# The write probes' 68000 side: crt0.s (Chilly Willy's start-up and command loop) + xs.c (CART=x) or ed.c (CART=pro).
+# The write probes' 68000 side: crt0.s (Chilly Willy's start-up and command loop) + xs.c (CART=x) or ed.c (CART=pro, path).
 # No C library: the m68k compiler is any gcc for the 68000 (-m68000); neither needs libgcc.
 ROOTDIR ?= /opt/toolchains/sega
 PREFIX   = $(ROOTDIR)/m68k-elf/bin/m68k-elf-
@@ -10,7 +10,7 @@ ASFLAGS  = -m68000 --register-prefix-optional
 LINKFLAGS = -T $(ROOTDIR)/ldscripts/mars-md.ld -Wl,-Map=output.map -Wl,--build-id=none -nostdlib -nostartfiles -Wl,-z,noexecstack
 
 CART ?= x
-ifeq ($(CART),pro)
+ifneq ($(CART),x)
 C = ed
 ASFLAGS += --defsym PRO=1
 else
