@@ -154,11 +154,13 @@ console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`
 
 - **Can a game ask the PRO which file it was started from?** (`CMD_ROM_PATH`, 0x31.) It gave no answer here on 16 Dec 2026, and
   the cart's firmware was not noted; krikzz's sample says the command needs firmware v24 or newer. A test that shows both:
-  [writeprobe/](writeprobe/README.md), `PROPATH1.32X`, not run yet. Until then the games keep their files in a folder with a fixed name.
+  [writeprobe/](writeprobe/README.md), `PROTEST2.32X`, not run yet. Until then the games keep their files in a folder with a fixed name.
 - One PRO, one X7, one X5, and one or two sdcards so far.
 - **Loading from the sdcard while the game runs on, without a pause.** The PRO's own processor (the MCU) copies from the sdcard
   into the cart's memory, and meanwhile the 32X's processors read nonsense from the cart, so a game has to stop for it (7 ms for
-  32 KB). An FPGA core that lets both take turns at the memory would end that; krikzz's MegaColor player has one. Not tried here.
+  32 KB). But the 16 MB are two chips, and by krikzz's RTL a copy only takes the one it writes to: a game in the
+  first 8 MB may be able to run on while the second 8 MB are filled, with no new FPGA core. Every copy measured here went into the
+  first chip. `PROTEST2.32X` asks this too. (A core that shares one chip between both, as his MegaColor player's, is the other way.)
 
 ## Licence
 

@@ -61,8 +61,10 @@ screen (the X7 / X5's has two pages that take turns). About 2 minutes on an X7, 
 **Saves over a power-off (X7):** run it a second time. Once with the reset button on the cart and the menu before the power goes
 off, once without: page 2's test 7 shows the count bank 31 kept beside the count in the file.
 
-**`PROPATH1.32X`** (`ONLY=path bash build.sh`; the PRO, from any folder, no data file, a few seconds): shows the cart's firmware version
-and asks it which file the game was started from (`CMD_ROM_PATH`). Not run on a console yet.
+**`PROTEST2.32X`** (`ONLY=path bash build.sh`; the PRO, from any folder; it reads `/PROWRITE/PWDATA.BIN`; about 10 seconds): the cart's
+firmware version and whether it tells a game which file it was started from (`CMD_ROM_PATH`); and whether an SH2 can read the cart's
+first 8 MB while the MCU copies from the sdcard into the second 8 MB (`7 LOAD, CHIP 2`), with the first 8 MB for comparison
+(`8 LOAD, CHIP 1`). `SH2 MEANWHILE 0 BAD` is the answer looked for. Not run on a console yet; ares gives rubbish for both by its model.
 
     bash build.sh        -> out/XWRITE/ and out/PROWRITE/, each with its data file (no game data)
 

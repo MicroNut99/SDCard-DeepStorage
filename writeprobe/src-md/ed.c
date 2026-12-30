@@ -25,6 +25,9 @@
  *   0x1604 STAT2  CMD_STATUS2, 4 bytes ("since fw v24"): COMM6 = bytes that came
  *   0x1610 PATH   CMD_ROM_PATH, type 0, as krikzz's library; 0x1611 the same without its type byte: COMM6 = the length that
  *                 came (0xFFFF nothing in about 3 s), COMM8 = the raw status after it
+ *   0x1630 LEND   as LOAD, but once the copy runs the cart is given back (RV = 0) for COMM2 frames while an SH2 reads it ('GO' in
+ *                 COMM14, its 'RD' in COMM12, 'ST', its 'OK'): COMM4 = ms for all of it, COMM6 = 1 the MCU was still copying
+ *                 when that time ended, COMM8 = ms the SH2 had the cart
  *   0x162k BYTES  12 bytes of what came, from k x 12 on, in COMM2-COMM12
  */
 #include <stdint.h>
@@ -285,6 +288,46 @@ static void c_path(int bare)
     wait_limit = 2000000UL;
 }
 
+static void c_lend(uint32_t addr, uint16_t units, uint16_t frames)
+{
+    uint32_t w = 0;
+    uint16_t r = 0, t1, t2, busy = 0, i, s;
+    uint8_t v, last;
+    ed_cmd(0xCB); put32(addr); put32((uint32_t)units << 12);
+    ED_SYS = 0x02;
+    ED_DATA = 0;
+    t1 = ED_TIMER;
+    RV_OFF();
+    COMMW(14) = 0x474F;                                          /* 'GO' */
+    while (COMMW(12) != 0x5244) if (++w > 200000UL) { r = 0xEE03; break; }
+    last = *(vu8 *)0xC00008;
+    for (w = 0; frames && !r && w < 4000000UL; w++) {            /* the counter goes back to 0 once a frame */
+        v = *(vu8 *)0xC00008;
+        if (v < last && last - v > 8) frames--;
+        last = v;
+    }
+    COMMW(14) = 0x5354;                                          /* 'ST' */
+    for (w = 0; COMMW(12) != 0x4F4B && w < 400000UL; w++)
+        ;
+    if (w == 400000UL) r = 0xEE04;
+    COMMW(14) = 0;
+    RV_ON();
+    t2 = ED_TIMER;
+    for (i = 0; i < 8; i++) { s = ED_SYS; if (s & 0x02) busy = 1; }
+    for (w = 0; w < HALT_LIMIT; w++) {
+        s = ED_SYS; if ((s & 0xFFF8) != 0x55A8) continue;
+        s = ED_SYS; if ((s & 0xFFF8) != 0x55A0) continue;
+        if (s & 0x02) continue;
+        break;
+    }
+    if (w == HALT_LIMIT && !r) r = 0xEE01;
+    i = ed_status();
+    if (!r) r = i;
+    done(r);
+    COMMW(6) = busy;
+    COMMW(8) = (uint16_t)(t2 - t1);
+}
+
 void sdx_dispatch(uint16_t c)
 {
     const uint16_t a2 = COMMW(2), a12 = COMMW(12);
@@ -310,6 +353,7 @@ void sdx_dispatch(uint16_t c)
     else if (c == 0x1603) c_ask(0x26, 64);
     else if (c == 0x1604) c_ask(0x40, 4);
     else if (c == 0x1610 || c == 0x1611) c_path(l & 1);
+    else if (c == 0x1630) c_lend(a8, a12, a2);
     else if ((c & 0xFFF0) == 0x1620) { uint16_t i; for (i = 0; i < 6; i++) COMMW(2 + i * 2) = ((uint16_t *)buf)[(l & 15) * 6 + i]; }
     if (COMMW(2) == NOANS && c < 0x1603) ed_flush();
     RV_OFF();

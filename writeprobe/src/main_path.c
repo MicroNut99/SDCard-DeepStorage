@@ -1,6 +1,12 @@
-/* propath - does the Mega EverDrive PRO tell a game which file it was started from, and which firmware is it?  (29 Dec 2026)
+/* protest2 - two questions to a Mega EverDrive PRO  (29 Dec 2026; the stock core, 32X attached, no disc)
+ * 1. Does it tell a game which file it was started from, and which firmware is it?
  * CMD_ROM_PATH (0x31) gave no answer in December 2026's probes on one PRO; krikzz's sample says it "require firmware v24.xxxx or
- * newer", and the probes had not noted the firmware.  This asks both.  Nothing is written; no data file. */
+ * newer", and the probes had not noted the firmware.
+ * 2. Can a game run on while the sdcard is read into the cart?  The cart's 16 MB are two chips, and by krikzz's RTL (dma.sv:
+ *    req_rom0, req_rom1) the MCU's copy takes only the one it writes to; his SSF-FS counts on that on a Genesis.  Here an SH2 reads
+ *    bank 1 (the first chip) while the MCU copies into bank 16 (the second), and for comparison into bank 8 (the first).
+ *    December's probe (edsd, tests 6) only copied into the first chip: every word the SH2 read was wrong.
+ * It reads /PROWRITE/PWDATA.BIN, the write test's file; nothing is written to the sdcard. */
 #include "frame.h"
 
 static uint8_t B[132];
@@ -12,13 +18,47 @@ static void bytes(void)
         for (int i = 0; i < 6; i++) { const uint16_t w = COMM_W(2 + 2 * i); B[k * 12 + i * 2] = (uint8_t)(w >> 8); B[k * 12 + i * 2 + 1] = (uint8_t)w; }
     }
 }
+static uint16_t fseed(int b) { return (uint16_t)(0xD5A0 ^ ((b * 0x1F3D) & 0xFFFF)); }     /* PWDATA.BIN's first 2 MB */
+/* 512 KB x 4 of the file into banks b..b+3 while the slave reads bank 1.  Two lines */
+static void lend(int b, const char *what)
+{
+    Ln l;
+    uint32_t ms = 0, sh = 0;
+    uint16_t r, over = 0;
+    step(what);
+    md(0x0601, 1, 0, 0);
+    COMM_W(14) = 0;
+    JOB->window = 1; JOB->seed = seed_of(1); JOB->stop = 0; JOB->bad = 0; JOB->loops = 0; JOB->go = 4;
+    md(0x0F00, 1, 0, 0);
+    r = COMM_W(2);
+    for (int k = 0; k < 4 && !r; k++)
+    {
+        md(0x1630, 4, (uint32_t)(b + k) * 0x80000u, 128);
+        r = COMM_W(2); ms += COMM_W(4); sh += COMM_W(8); if (!COMM_W(6)) over++;
+    }
+    JOB->stop = 1;
+    uint32_t n = 0;
+    while (JOB->go != 2 && ++n < 20000000u) { }
+    const uint32_t bad = JOB->bad, reads = JOB->loops;
+    JOB->go = 0;
+    md(0x1000, 0, 0, 0);
+    int wrong = 0;
+    if (!r) for (int k = 0; k < 4; k++) { md(0x0601, (uint16_t)(b + k), 0, 0); if (check_window(1, fseed(k))) wrong++; }
+    md(0x0601, 1, 0, 0);
+    z_(&l); s_(&l, what); 
+    if (r) { s_(&l, "ERR "); h_(&l, r, 4); if (r == 4) s_(&l, " (NO PROWRITE)"); line(C_RED, l.b); return; }
+    s_(&l, "2 MB "); d_(&l, ms); s_(&l, " MS "); s_(&l, wrong ? "BAD" : "RIGHT"); if (over) { s_(&l, " -"); d_(&l, over); }
+    line(wrong ? C_RED : C_GREEN, l.b);
+    z_(&l); s_(&l, "  SH2 MEANWHILE "); d_(&l, bad); s_(&l, " BAD / "); d_(&l, reads); s_(&l, ", "); d_(&l, sh); s_(&l, " MS");
+    line(bad ? C_YELLOW : C_GREEN, l.b);
+}
 static uint16_t w16(int o) { return (uint16_t)(B[o] << 8 | B[o + 1]); }
 
 int main(void)
 {
     Ln l;
     int answered = 0;
-    open_screen("EVERDRIVE PRO: ROM PATH    RUN ");
+    open_screen("EVERDRIVE PRO, TEST 2      RUN ");
     md(0x0600, 0x8000, 0, 0);
     step("1 MCU...");
     md(0x0D00, 0, 0, 0);
@@ -74,7 +114,9 @@ int main(void)
         if (!r) answered = 1;
         if (!r && k == 1) break;
     }
-    line(answered ? C_GREEN : C_RED, answered ? "THE CART ANSWERS: ROM PATH WORKS" : "THE CART DOES NOT ANSWER ROM PATH");
+    line(answered ? C_GREEN : C_RED, answered ? "  ROM PATH WORKS" : "  ROM PATH DOES NOT WORK HERE");
+    lend(16, "7 LOAD, CHIP 2: ");
+    lend(8, "8 LOAD, CHIP 1: ");
 end:
     put(PG - 1, C_YELLOW, "DONE - PHOTOGRAPH THIS SCREEN");
     show_page(0);

@@ -59,6 +59,27 @@ void secondary(void)
             }
             JOB->go = 2;
         }
+        else if (JOB->go == 4)                      /* the cart lent by the 68000 in the middle of a copy (ed.c 0x1630) */
+        {
+            const volatile uint16_t *w = (const volatile uint16_t *)(0x22000000u + (JOB->window << 19));
+            const uint16_t seed = (uint16_t)JOB->seed;
+            uint32_t bad = 0, n = 0, k = 0;
+            while (!JOB->stop)
+            {
+                if (COMM_W(14) != 0x474F) continue;             /* 'GO' */
+                COMM_W(12) = 0x5244;                            /* 'RD' */
+                while (COMM_W(14) == 0x474F)
+                {
+                    for (int j = 0; j < 16; j++, k = (k + 1) & (WORDS - 1))
+                        if (w[k] != (uint16_t)((k & 0xFFFF) ^ (((k >> 16) & 3) << 12) ^ seed)) bad++;
+                    n += 16;
+                }
+                COMM_W(12) = 0x4F4B;                            /* 'OK' */
+                while (COMM_W(14) == 0x5354) { }
+                JOB->bad = bad; JOB->loops = n;
+            }
+            JOB->go = 2;
+        }
     }
 }
 
