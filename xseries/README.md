@@ -50,7 +50,7 @@ The X series keeps a game's save in memory on the cart and its **menu** writes i
 | Cart | |
 |---|---|
 | X3 | **needed**: no save chip and no battery, the save is lost if the power goes off first (krikzz's forum, [topic 7352](https://krikzz.com/forum/index.php?topic=7352.0)) |
-| X5 | the button and the menu kept a save (console, 29 Dec 2026, [x5probe/](x5probe/README.md), probe C). The same forum says the X5 does not need the button; a power-off without it has not been tried here |
+| X5 | the button and the menu kept a save (console, 29 Dec 2026, [x5probe/](x5probe/README.md), probe C), and a `SEGA SSF` game's save area (bank 31) lost nothing over five runs (probe A). The same forum says the X5 does not need the button; a power-off without it has not been tried here |
 | X7 | the instructions name the button too (the owner). Here a power-off with no reset before it on record lost the save area a `SEGA SSF` game uses ([x7probe/](x7probe/README.md), run 7A08) |
 
 **For a game's readme:** tell the player to press the cart's reset button before switching off, on all three.
@@ -69,7 +69,8 @@ done, and none of this is needed.
 - The X3: nothing measured. By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
   with the ROM's memory.
 - More than one X7 and more than one SDHC card.
-- The PSRAM above bank 7 (it has no other loader than the 68000): written and read back only in banks up to 7 so far.
+- The X7's PSRAM above bank 7 (it has no other loader than the 68000): written and read back only in banks up to 7 so far; on
+  the X5 up to bank 13 (7 MB).
 
 ## Sources
 

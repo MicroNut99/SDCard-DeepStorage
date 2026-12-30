@@ -3,7 +3,7 @@
 Can a 32X game use the X5's sdcard the way it uses the X7's ([../x7sd](../x7sd/README.md)), and what else does the cart
 give a game? Everything is asked in one run, on two pages of screen.
 
-## Measured on an X5 (29 Dec 2026, the owner's four videos: runs 5E05, 5E06, and 5E07 twice; one cart, one card)
+## Measured on an X5 (29 Dec 2026, the owner's six videos: run 5E05 three times, 5E06, and 5E07 twice; every speed the same each time; one cart, one card)
 
 | | With the `SEGA SSF` header (A) |
 |---|---|
@@ -13,13 +13,14 @@ give a game? Everything is asked in one run, on two pages of screen.
 | Read, 16-bit mode, a write for each word | 107 KB/s, right |
 | Read, a byte at a time | 97 KB/s, right |
 | Single sectors far apart | 1.1 ms each |
-| **Write (CMD24)** | **works**: a counter and 16 KB written into the file and read back right; the 16 KB took 533 ms, most of it this probe's own work (a byte at a time, the data made on the way: 417 ms in ares, whose card takes no time) |
+| **Write (CMD24)** | **works**: a counter and 16 KB written into the file and read back right; the 16 KB took 450 to 533 ms, most of it this probe's own work (a byte at a time, the data made on the way: 417 ms in ares, whose card takes no time) |
 | The mapper | 4 MB right as started and with `0xC000`; a bank moves; the ROM's memory protected without the W bit, written with it (`0xE000`) |
 | **Memory** | **7 MB**: banks 8-13 written by the 68000 and read right by all three CPUs, the ROM untouched |
 | `0xA130E4` | `4069` (the X7: `400D`). `E0` `FF00`, `E6` `2F01`, `F0`-`FE` `0040`, which is also what an address with nothing there reads |
 | CTRL0 without the 32X bit (`0x8000`) | the cart still reads right, as on the X7 |
-| **An SH2 reading the cart while RV = 1** | **wrong words**: 449,857 of about 672,000 with the 68000 reading the sdcard and giving the cart back between sectors. The same words read right just before (test 8). As on the PRO; Sega's manual says the SH2 would wait. So both SH2s stay in SDRAM while the 68000 has RV = 1 |
-| Save RAM, bank 31's upper half | written and read back; a second round not seen yet |
+| **An SH2 reading the cart while RV = 1** | **wrong words**: 449,857, 449,935 and 449,943 of about 672,000 in three runs, with the 68000 reading the sdcard and giving the cart back between sectors. The same words read right just before (test 8). As on the PRO; Sega's manual says the SH2 would wait. So both SH2s stay in SDRAM while the 68000 has RV = 1 |
+| **A save written into the file on the sdcard** | **kept**: the counter read 3 at the start of the fourth run and 4 at the start of the fifth, one more each time (the owner's videos of 29 Dec 2026, 16:04 and 16:06; runs 2 and 3 not filmed) |
+| Save RAM, bank 31's upper half | **kept in the same runs**, at offsets `0`, `0x3FFA` and `0xF800`: `RUNS 3` in the fourth, `RUNS 4` in the fifth, in step with the file, so none of the four restarts lost it (which of them were the cart's reset button and which the power switch: to be told by the owner) |
 
 | | With the `SEGA 32X` header (B and C) |
 |---|---|
