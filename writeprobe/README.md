@@ -1,6 +1,23 @@
 # writeprobe - how fast can a game write the sdcard?
 
-Two ROMs, one for the Mega EverDrive X7 / X5 and one for the PRO. **Not run on a console yet.**
+Two ROMs, one for the Mega EverDrive X7 / X5 and one for the PRO.
+
+## Measured on an X7 (29 Dec 2026, the owner's video of 18:10, run 5E20; one cart, one sdcard: `SC32G`, maker 03, 29.5 GB, SDHC)
+
+| | |
+|---|---|
+| **Read, 16 moves in a row** | **939 KB/s**, right; straight into the cart's memory 922 KB/s, right |
+| Read, the loop of `../xseries/x7sd` / a byte at a time | 218 / 176 KB/s, right |
+| **Write, a command for each sector (CMD24)** | **254 KB/s** with 16 moves in a row, 102 a byte at a time, 84 in the 16-bit mode with the ready bit waited for; all right |
+| **Write, one command for all (CMD25)** | **618 KB/s**, 130, 109; all right |
+| The slowest sector | 5.2 to 18.5 ms with a command each, 5.6 to 11.9 ms with one for all |
+| The card's own time a sector | 1.13 ms with a command each, 0.20 ms with one for all |
+| **A save** | 512 bytes 6.2 ms; **8 KB 32.9 ms**, with one command 17.1 ms |
+| **Memory** | banks 8-27 right for all three CPUs, the ROM untouched: **14 MB** |
+| Bank 31, first run | `FF`, marks written; a second run will tell whether they last |
+| An SH2 on the cart while the 68000 has RV = 1 | 401,731 wrong words of 622,592: keep it off, as on the X5 and the PRO |
+
+**Not run yet:** the X5 and the PRO.
 
 | Sdcard folder | Start | Cart |
 |---|---|---|

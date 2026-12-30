@@ -6,7 +6,7 @@ divided by that speed, or multiplied from the measured write, so it is a sum and
 
 READ = [                       # cart, KB/s (KB = 1,024 bytes), where it was measured
     ("CD-ROM, 1x", 150, "the CD-ROM standard"),
-    ("X7", 202, "xseries/x7sd, run 5D06"),
+    ("X7", 939, "writeprobe, run 5E20"),
     ("X5", 829, "xseries/x5probe, run 5E05"),
     ("PRO", 5070, "medpro, the bulk copy into the cart's memory"),
 ]
@@ -16,11 +16,12 @@ GAMES = [                      # game, what is read, bytes
     ("Diablo", "DevilutionX: a dungeon level (level 9), 1.6 MB", 1657116),
     ("Tomb Raider", "the first level (Caves), 1.5 MB", 1539784),
 ]
+W8_X7 = 32.9                   # ms for 8 KB written, 16 sectors one by one: writeprobe, run 5E20
 W16 = (450, 533)               # ms for 16 KB written, 32 sectors one by one: xseries/x5probe, run 5E05, three runs
 SAVE_KB = 4                    # what Tomb Raider writes for a save
 WRITE = [("CD-ROM, 1x", None, "cannot be written"),
-         ("X7", None, "not tried on a console yet"),
-         ("X5", W16[0] * SAVE_KB / 16, None),
+         ("X7", W8_X7 * SAVE_KB / 8, None),
+         ("X5", W16[0] * SAVE_KB / 16, " *"),
          ("PRO", None, "works (a game's saves), not timed yet")]
 
 THEME = {
@@ -66,7 +67,7 @@ def make(mode):
             o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1"/>' % (x, y - 3, x, y + len(READ) * STEP - 3, c["grid"]))
         for name, kbs, _ in READ:
             t = size / 1024 / kbs
-            body.append(text(X0 - 10, y + 13.5, name + (" *" if name == "X7" else ""), c["ink"], 13, 400, "end"))
+            body.append(text(X0 - 10, y + 13.5, name + (" *" if name == "X5" else ""), c["ink"], 13, 400, "end"))
             body.append(bar(X0, y, max(3, t / smax * PX), BAR, color[name]))
             body.append(text(X0 + max(3, t / smax * PX) + 8, y + 13.5, secs(t), c["ink"], 13, 600))
             y += STEP
@@ -77,7 +78,7 @@ def make(mode):
         o.append(text(x, y + 10, "%d s" % s, c["ink2"], 12, 400, "middle"))
     o += body
     y += 34
-    o.append(text(24, y, "* The X7 was only measured with a slower way of reading. With that one the X5 does 189 KB/s; the X7's best is not known yet.", c["ink2"], 12))
+    o.append(text(24, y, "* The X5 was timed with an older test, slower than the X7's, above all at writing. The same test on the X5 is still to come.", c["ink2"], 12))
     y += 46
     o.append(text(24, y, "And to write a save", c["ink"], 20, 600))
     y += 22
@@ -87,7 +88,7 @@ def make(mode):
     wmax = 200.0
     body = []
     for name, ms, note in WRITE:
-        body.append(text(X0 - 10, y + 13.5, name, c["ink"], 13, 400, "end"))
+        body.append(text(X0 - 10, y + 13.5, name + (note if ms is not None and note else ""), c["ink"], 13, 400, "end"))
         if ms is None:
             body.append(text(X0 + 8, y + 13.5, note, c["ink2"], 13))
         else:

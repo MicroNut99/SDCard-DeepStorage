@@ -3,6 +3,10 @@
 **Measured on an X5 (29 Dec 2026, [x5probe/](x5probe/README.md)):** the X7's registers, 7 MB of memory, and the sdcard at
 **829 KB/s** with every word right, **and written** (CMD24).
 
+**Measured on an X7 (29 Dec 2026, [../writeprobe/](../writeprobe/README.md), run 5E20):** the sdcard read at **939 KB/s** and written at
+254 KB/s (a sector at a time) to 618 KB/s (one command for many), every byte right; **14 MB of memory**, banks 8-27 written by
+the 68000 and read right by all three CPUs; an SH2 that reads the cart while RV = 1 gets wrong words, as on the X5.
+
 **Measured on an X7 (22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
 202 KB/s with the data right** ([x7sd/](x7sd/README.md), run 5D06). A driver: [driver/](driver/README.md). X3: no
 probe has run; it is expected to be as the X5.
@@ -29,7 +33,7 @@ card is; `0xA130E0` is.
   had put in `.rodata`, read by code that was itself safely in work RAM. Keep RV = 1 inside a few small functions in work
   RAM, do names, FAT and everything else from the cart with RV = 0, and check the *linked* program for cart addresses.
 - **Test with an emulator that stops on it.** ares (below) now reports that read with its PC, as `[32X TRAP]`.
-- Both SH2s wait in SDRAM while the 68000 has RV = 1 (on the X5 an SH2 that read the cart then got wrong words, x5probe's
+- Both SH2s wait in SDRAM while the 68000 has RV = 1 (on the X5 and the X7 an SH2 that read the cart then got wrong words, x5probe's
   test 9; Sega's manual says it would wait); let them go again between pieces of 512 bytes or a few KB.
 - About half the lumps in a DOOM WAD start at an odd byte: a reader that can only do words, or that asks for the sector
   again at every odd piece, loses most of the speed. The driver keeps the last word and shifts.
@@ -56,7 +60,7 @@ on every one of them:
 
 **For a game's readme:** tell the player to press the cart's reset button before switching off: an X3 must, and it does no harm on the
 others.
-**For a game that writes its own file on the card** (CMD24, proven on the X5): the save is on the card as soon as the write is
+**For a game that writes its own file on the card** (CMD24, proven on the X5 and the X7): the save is on the card as soon as the write is
 done, and none of this is needed.
 
 ## What the public sources said (before the probes)
@@ -66,14 +70,12 @@ done, and none of this is needed.
 
 ## Still open
 
-- **[../writeprobe](../writeprobe/README.md) asks the first two on an X7** (built 29 Dec 2026, not run yet).
-- Writing to the card (CMD24) on an **X7**: it works on the X5 (x5probe, run 5E05), with the same registers.
-- The fast loop (16 `move.w` in a row, 829 KB/s on the X5) on an X7: its probe only ran the slower loop (202 KB/s).
+- The X7's bank 31 with the reset button and the menu before the power goes off: writeprobe's first run (29 Dec 2026) left its
+  marks there, the second run will say.
+- The write speed of an X5 with the same test as the X7 ([../writeprobe](../writeprobe/README.md)).
 - The X3: nothing measured. By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
   with the ROM's memory.
 - More than one X7 and more than one SDHC card.
-- The X7's PSRAM above bank 7 (it has no other loader than the 68000): written and read back only in banks up to 7 so far; on
-  the X5 up to bank 13 (7 MB).
 
 ## Sources
 

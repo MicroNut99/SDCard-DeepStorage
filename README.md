@@ -4,7 +4,7 @@
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
 **Proven on the console: the Mega EverDrive PRO (reading, and writing a file: a game's saves), the Mega EverDrive X5**
-(reading at 829 KB/s, writing) **and the Mega EverDrive X7** (reading).
+(reading at 829 KB/s, writing) **and the Mega EverDrive X7** (reading at 939 KB/s, writing).
 **Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the sdcard. The X3 is expected to be as the X5
 (nobody here has one), and other third-party carts are next; until their probe has run on a console, nothing here applies
 to them.
@@ -19,7 +19,7 @@ the data right every time, and without stopping the game for longer than a CD re
 | Cart | Game-side file access | Bulk (sdcard -> cart memory) | Into the CPU's RAM | Status |
 |---|---|---|---|---|
 | **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
-| **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself | **202 KB/s** (16-bit auto-read), 103 KB/s a byte at a time | **proven on the console**, 22 Dec 2026: [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
+| **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself, 14 MB of it | **939 KB/s** (16-bit auto-read, 16 moves in a row), 218 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 254 KB/s** a sector at a time, **618 KB/s** with one command for many | **proven on the console**, 22 and 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
 | **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **829 KB/s** (16-bit auto-read, 16 moves in a row), 189 KB/s with the X7 test's loop, 97 KB/s a byte at a time; **writing a sector works** | **proven on the console**, 29 Dec 2026: [xseries/x5probe/](xseries/x5probe/README.md) |
 | Mega EverDrive X3 | expected as the X5 (the same FPGA, by a dealer's table) | - | - | **not run**: the X5's probe is made for it too |
@@ -40,22 +40,23 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 
 | The game reads | CD-ROM, 1x | X7 | X5 | PRO |
 |---|---|---|---|---|
-| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 19 s | 4.7 s | **0.8 s** |
-| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 9.8 s | 2.4 s | **0.4 s** |
-| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 8.0 s | 2.0 s | **0.3 s** |
-| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 7.4 s | 1.8 s | **0.3 s** |
-| *read speed* | *150 KB/s* | *202 KB/s* | *829 KB/s* | *5,070 KB/s* |
+| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 4.2 s | 4.7 s | **0.8 s** |
+| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 2.1 s | 2.4 s | **0.4 s** |
+| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 1.7 s | 2.0 s | **0.3 s** |
+| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 1.6 s | 1.8 s | **0.3 s** |
+| *read speed* | *150 KB/s* | *939 KB/s* | *829 KB/s* | *5,070 KB/s* |
 
 | The game writes | CD-ROM | X7 | X5 | PRO |
 |---|---|---|---|---|
-| **Tomb Raider**: a save, 4 KB | cannot | not tried on a console | **113-133 ms** | works, not timed yet |
-| *write speed* | - | - | *30-36 KB/s, a sector at a time* | - |
+| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | 113-133 ms, an older test | works, not timed yet |
+| *write speed, a sector at a time* | - | *254 KB/s* | *30-36 KB/s* | - |
+| *write speed, one command for all* | - | *618 KB/s* | *not tried* | - |
 
 - The speeds were read off a console's screen. **The times are worked out from them** (the file's size divided by the speed);
   a game's own loading adds its unpacking to that, and a CD drive its seeking.
 - **Diablo runs on the PRO only**: that port draws with the PRO's FPGA. The other bars are what reading its file would take there.
-- **The X7's figure is not its best.** Its probe used a slower way of reading; the X5 does 189 KB/s with that one and 829 with
-  the fast one. The [X5 probe](xseries/x5probe/README.md) runs on an X7 too and would tell.
+- **The X7 and the X5 were timed with different tests.** The X7's is the newer one ([writeprobe/](writeprobe/README.md)) and wastes
+  less time around the reading and writing; the X5's figures will change when the same test has run on it.
 - **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 157 KB/s, and
   there the X5's 829 KB/s is the faster one.
 - The chart is made by [`charts/make_speed_chart.py`](charts/make_speed_chart.py): a new measurement goes in there.
@@ -117,6 +118,7 @@ branch `sdcard` (`OpenLaraCD32X/SD.md`).
 |---|---|
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the registers and rules, the X7's two probes, the X5's probe, a driver, how to save |
+| [`writeprobe/`](writeprobe/README.md) | the write speed tests: one ROM for the X7 and X5 (run on an X7), one for the PRO |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no sdcard in the Genesis / 32X game mode** (console, a clone) |
 | [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the sdcard in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
 | [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit7/mega-pro.rbf` (stereo 44,100 Hz music at 8 bits a sample, streamed from the sdcard), `kit6/mega-pro.rbf` (the same at 4 bits) and `kit3/mega-pro.rbf` (the smallest) |
@@ -247,7 +249,7 @@ other does not.
   not agree, and the firmware versions may be why. Not settled.
 - **Rules for a game's own FPGA core** beside the MCU: the MCU's copy takes the memory ahead of any mapper; decide
   "again or done" from synchronised signals only ([medpro/README.md](medpro/README.md) section 4).
-- **The X7 measured**: a game doing SD + FAT32 itself at 202 KB/s, on a 32X. (He documents the registers.)
+- **The X7 measured**: a game doing SD + FAT32 itself at 939 KB/s, and writing, on a 32X. (He documents the registers.)
 - **A cart ruled out**: the EverDrive-MD V3 clone, which is not his.
 - **A sound core** that streams music from the sdcard through the PRO's 512 KB SRAM chip.
 - **A bar**: faster than a 1x CD-ROM, the data right every time.
@@ -292,7 +294,7 @@ his carts can do.
    in bulk, 157 KB/s through the FIFO, 32 KB in 7 ms; MD+ and the sdcard exclude each other; a 32X SSF header declaring
    save RAM with I/O `J6CM` gets no answer from the MCU.
 5. **The X series' sdcard from a game.** None of his repositories has the Mega EverDrive X series' sdcard registers or
-   a driver for them. Here: the X7 read at 202 KB/s on a console, the game doing SD and FAT32 itself.
+   a driver for them. Here: the X7 read at 939 KB/s and written on a console, the game doing SD and FAT32 itself.
 6. **A time limit on every wait.** His library's loops wait for the MCU without one (`edio/everdrive.c`: the FIFO
    reads). The driver here gives up, so a game does not hang on another cart or in an emulator.
 
