@@ -10,7 +10,8 @@
  * RULES: every command runs with RV = 1 (0x12 switches it per sector) and interrupts off. With RV = 1 the cart is not at
  * 0x880000 and a read there never ends, so all of this file, code and constants, is in work RAM (the Makefile renames every
  * section into .data and stops the build if one is left). Every wait has a limit. The same file runs on a PC against a
- * pretend card (tools/hosttest_x.c, HOSTTEST).
+ * pretend card (tools/hosttest_x.c, HOSTTEST), and on a Genesis with no 32X (../../xseries/x3probe, MDONLY: no RV, no COMM
+ * registers, the words go through xs_comm[] in work RAM).
  *
  * Commands (COMM0; arguments in COMM2 / COMM8 / COMM12; answers in COMM2..COMM14, then COMM0 = 0):
  *   0x0D00 INIT   the card started in SPI mode
@@ -50,9 +51,18 @@ typedef volatile uint8_t vu8;
 #define CFG_W(v) (*(vu16 *)0xA130E6 = (uint16_t)(v))
 #define STE_R()  (*(vu16 *)0xA130E4)
 #define VCNT_R() (*(vu8 *)0xC00008)
+#ifdef MDONLY
+uint16_t xs_comm[8];
+#define COMMW(o, v) (xs_comm[(o) >> 1] = (uint16_t)(v))
+#define COMMR(o) (xs_comm[(o) >> 1])
+#define RV(v)    ((void)0)
+#define CT0      0x8000                             /* CTRL0: P alone, no 32X here */
+#else
 #define COMMW(o, v) (*(vu16 *)(0xA15120 + (o)) = (uint16_t)(v))
 #define COMMR(o) (*(vu16 *)(0xA15120 + (o)))
 #define RV(v)    (*(vu8 *)0xA15107 = (v))
+#define CT0      0xC000                             /* CTRL0: P + X */
+#endif
 #endif
 #define COMML(o, v) do { uint32_t v_ = (v); COMMW(o, v_ >> 16); COMMW((o) + 2, v_); } while (0)
 
@@ -68,8 +78,13 @@ static uint32_t f_clu, f_size;
 static struct { uint32_t lba, n; } ext[MAXEXT];     /* the file's pieces, in sectors */
 static uint8_t next_;
 /* names and marks: bytes in work RAM, never string literals */
+#ifdef X3NAMES
+static uint8_t n_data[11] = { 'X','3','W','D','A','T','A',' ','D','A','T' };
+static uint8_t n_fold[11] = { 'X','3','S','P','E','E','D',' ',' ',' ',' ' };
+#else
 static uint8_t n_data[11] = { 'X','W','D','A','T','A',' ',' ','B','I','N' };
 static uint8_t n_fold[11] = { 'X','W','R','I','T','E',' ',' ',' ',' ',' ' };
+#endif
 static uint8_t z_mark[8]  = { 'D','E','E','P','S','T','O','W' };
 #define ZONE_SEC 4096u                              /* the zone starts after the 2 MB pattern */
 #define ZONE_N   257u                               /* sector 0 the run count, 256 to write over */
@@ -331,7 +346,7 @@ static void sd_read(int way, int check, uint16_t kb, int game)
     uint8_t r = 0;
     uint16_t *d = (uint16_t *)sec;
 #ifndef HOSTTEST
-    if (way == 5) { *(vu16 *)0xA130F0 = 0xC000; *(vu16 *)0xA130F2 = 8; *(vu16 *)0xA130F0 = 0xE000; }
+    if (way == 5) { *(vu16 *)0xA130F0 = CT0; *(vu16 *)0xA130F2 = 8; *(vu16 *)0xA130F0 = CT0 | 0x2000; }
 #endif
     t_start();
     while (!r && s < n && (lba = file_lba(s, &run))) {
@@ -358,7 +373,7 @@ static void sd_read(int way, int check, uint16_t kb, int game)
     t = t_lines();
 #ifndef HOSTTEST
     if (way == 5) {
-        *(vu16 *)0xA130F0 = 0xC000;
+        *(vu16 *)0xA130F0 = CT0;
         if (check) {
             uint32_t k;
             for (k = 0; k < s; k++) if ((b = check_sec(k, (const uint8_t *)(0x080000UL + (k << 9))))) { if (!bad) { at = w_at; got = w_got; } bad += b; }
@@ -570,12 +585,12 @@ static void sd_count(void)
 /* the save memory: bank 31's upper 256 KB in window 1.  Odd bytes */
 static vu8 *sv_on(uint16_t o, int w)
 {
-    *(vu16 *)0xA130F0 = 0xC000;
+    *(vu16 *)0xA130F0 = CT0;
     *(vu16 *)0xA130F2 = 31;
-    if (w) *(vu16 *)0xA130F0 = 0xE000;
+    if (w) *(vu16 *)0xA130F0 = CT0 | 0x2000;
     return (vu8 *)(0x0C0001UL + ((uint32_t)o << 1));
 }
-static void sv_off(void) { *(vu16 *)0xA130F0 = 0xC000; *(vu16 *)0xA130F2 = 1; }
+static void sv_off(void) { *(vu16 *)0xA130F0 = CT0; *(vu16 *)0xA130F2 = 1; }
 static void save_rd(uint16_t o)
 {
     vu8 *p = sv_on(o, 0);
@@ -620,7 +635,7 @@ void sdx_dispatch(uint16_t c)
     else if (h == 0x13) { COMMW(2, STE_R()); COMMW(4, *(vu16 *)0xA130E6); COMMW(6, *(vu16 *)0xA130D4); }
 #endif
     RV(0);
-#ifndef HOSTTEST
+#if !defined HOSTTEST && !defined MDONLY
     *(vu16 *)0xA15120 = 0;
 #endif
 }

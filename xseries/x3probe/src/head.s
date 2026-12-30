@@ -4,17 +4,29 @@
         .rept   62
         .long   _crash
         .endr
-| 0x100: "SEGA SSF" turns the EverDrive's extended SSF mapper on.  No save RAM is declared: the cart's menu keeps no save for us
+| 0x100: "SEGA SSF" turns the EverDrive's extended SSF mapper on.  SRAM (the speed test's): 32 KB of save RAM on odd bytes, as a
+| game declares it; the probe declares none, so the cart's menu keeps no save for it
         .ascii  "SEGA SSF        "
         .ascii  "(C)HOMEBREW 2026"
+        .ifdef  SPEED
+        .ascii  "MEGA EVERDRIVE X3 SPEED TEST, GENESIS ONLY      "
+        .ascii  "MEGA EVERDRIVE X3 SPEED TEST, GENESIS ONLY      "
+        .else
         .ascii  "MEGA EVERDRIVE X3 PROBE, GENESIS ONLY           "
         .ascii  "MEGA EVERDRIVE X3 PROBE, GENESIS ONLY           "
+        .endif
         .ascii  "GM 14021968-03"
         .word   0
         .ascii  "J               "
         .long   0x00000000, 0x003FFFFF
         .long   0x00FF0000, 0x00FFFFFF
+        .ifdef  SRAM
+        .ascii  "RA"
+        .byte   0xF8, 0x20
+        .long   0x00200001, 0x00207FFF
+        .else
         .ascii  "            "
+        .endif
         .ascii  "            "
         .ascii  "                                        "
         .ascii  "JUE             "

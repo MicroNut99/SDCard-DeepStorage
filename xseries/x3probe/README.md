@@ -68,9 +68,22 @@ Everything runs from work RAM, every wait has a limit, and the card's file syste
 sectors inside X3SDDATA.DAT, each after it was read and carries the zone's mark. Banks 14 and 15 are read, never
 written. The header declares no save RAM, so the cart's menu keeps no save for it. (The three runs left the card in order: the menu listed it and started the probe each time.)
 
+## The speed test (`ROM=speed bash build.sh`, not run on a console yet)
+
+`out/X3SPEED/`: `X3SPEED.BIN` and `X3WDATA.DAT`. The X5's and X7's speed test ([writeprobe](../../writeprobe/README.md), the same
+`src-md/xs.c`) with no 32X: reading, writing, a save of 512 bytes and of 8 KB, so the X3 can go beside them in the chart. One page,
+under a minute, no buttons.
+
+Its header declares save RAM, as a game's does, and line 6 shows the count left in bank 31 beside the file's: start it, press the
+cart's reset button, start it again, switch off without the button, start it a third time. That says what an X3 does with an ordinary save.
+
 ## Before the console
 
 On a PC (`../x5probe/tools/hosttest.c -DX3NAMES`, FAT32 images with clusters of 512 bytes, 4 KB and 32 KB): no failure. In ares
 (`--machine md --ramcart-type x7`, a FAT32 image): DONE with a card and without one; the count 0 -> 1 -> 2 over two starts; between two
 images, one run apart, 33 sectors differ, all of them the zone's. ares has no X3 or X5 model: its X7 gives `E4 AS X7`
 and 8 of 9, and a test build with that model's numbers in place of the X5's gives 9 of 9.
+
+The speed test: on a PC (`../../writeprobe/tools/hosttest_x.c -DX3NAMES`, the same three images) no failure; in ares DONE with a card, twice (0 -> 1 -> 2), and
+without one. ares runs a `SEGA SSF` ROM as an EverDrive's only if it declares no save RAM, so `SRAM=0` was used there: nine bytes of
+the header, nothing else.
