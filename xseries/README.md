@@ -51,17 +51,18 @@ The X series keeps a game's save in memory on the cart and its **menu** writes i
 on every one of them:
 
 1. Save in the game.
-2. **Press the reset button on the top of the cartridge** (not the power switch): the cart goes back to its menu.
+2. **Press the reset button on the top of the cartridge** (not the power switch): the cart goes back to its menu. An X3 has no such
+   button, by a dealer's table: there it is the console's RESET.
 3. Wait until the menu shows the list of files again. Now the power can go off.
 
 | Cart | |
 |---|---|
-| X3 | **needed**: no save chip and no battery, the save is lost if the power goes off first (krikzz's forum, [topic 7352](https://krikzz.com/forum/index.php?topic=7352.0)) |
+| X3 | **needed**: no save chip and no battery, the save is lost if the power goes off first. Reset with the console's RESET. The release notes (v3.15) say an X3 leaves 32X DOOM only by a power cycle (krikzz's forum, [topic 7352](https://krikzz.com/forum/index.php?topic=7352.0)) |
 | X5 | **not needed**: its saves were still there after the console was switched off with the power switch and no reset before it (console, 29 Dec 2026; the owner's word for the switch, the counts of [x5probe/](x5probe/README.md)'s five runs for the saves - the area a `SEGA SSF` game uses, bank 31). With the button and the menu they are kept too (probe C, the usual header) |
 | X7 | the instructions name the button too (the owner). Here a power-off with no reset before it on record lost the save area a `SEGA SSF` game uses ([x7probe/](x7probe/README.md), run 7A08) |
 
-**For a game's readme:** tell the player to press the cart's reset button before switching off: an X3 must, and it does no harm on the
-others.
+**For a game's readme:** tell the player to reset before switching off (the cart's button; on an X3 the console's RESET): an X3 must, and it does no
+harm on the others.
 **For a game that writes its own file on the card** (CMD24, proven on the X5 and the X7): the save is on the card as soon as the write is
 done, and none of this is needed.
 

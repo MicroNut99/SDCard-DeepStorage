@@ -27,8 +27,8 @@ the data right every time, and without stopping the game for longer than a CD re
 
 1x CD-ROM: 150 KB/s. Every figure above was read off the console's screen; none is an estimate.
 
-**Saving on an X3 or X7: press the reset button on the top of the cartridge before you switch off**, and wait for the cart's
-menu: the menu is what writes a game's save to the sdcard. The X5 kept its saves without it. [How, and which carts need
+**Saving on an X3 or X7: reset before you switch off** - the X7 with the button on the top of the cartridge, the X3 with the console's
+RESET (it has no button of its own, by a dealer's table) - and wait for the cart's menu: the menu is what writes a game's save to the sdcard. The X5 kept its saves without it. [How, and which carts need
 it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart-before-the-power-goes-off).
 
 ## What that means in a game
