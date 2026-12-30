@@ -16,3 +16,5 @@ xseries/x3probe/build/
 __pycache__/
 writeprobe/out/
 writeprobe/build/
+blaster/out/
+blaster/build/
