@@ -13,6 +13,7 @@ READ = [                       # cart, KB/s (KB = 1,024 bytes), where it was mea
 GAMES = [                      # game, what is read, bytes
     ("DOOM", "all of DOOM.WAD, 3.8 MB", 4024057),
     ("Tomb Raider", "a big level (Natla's Mines), 1.9 MB", 2025372),
+    ("Diablo", "DevilutionX: a dungeon level (level 9), 1.6 MB", 1657116),
     ("Tomb Raider", "the first level (Caves), 1.5 MB", 1539784),
 ]
 W16 = (450, 533)               # ms for 16 KB written, 32 sectors one by one: xseries/x5probe, run 5E05, three runs

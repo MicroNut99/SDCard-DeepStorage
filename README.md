@@ -42,6 +42,7 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 |---|---|---|---|---|
 | **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 19 s | 4.7 s | **0.8 s** |
 | **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 9.8 s | 2.4 s | **0.4 s** |
+| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 8.0 s | 2.0 s | **0.3 s** |
 | **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 7.4 s | 1.8 s | **0.3 s** |
 | *read speed* | *150 KB/s* | *202 KB/s* | *829 KB/s* | *5,070 KB/s* |
 
@@ -52,6 +53,7 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 
 - The speeds were read off a console's screen. **The times are worked out from them** (the file's size divided by the speed);
   a game's own loading adds its unpacking to that, and a CD drive its seeking.
+- **Diablo runs on the PRO only**: that port draws with the PRO's FPGA. The other bars are what reading its file would take there.
 - **The X7's figure is not its best.** Its probe used a slower way of reading; the X5 does 189 KB/s with that one and 829 with
   the fast one. The [X5 probe](xseries/x5probe/README.md) runs on an X7 too and would tell.
 - **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 157 KB/s, and
