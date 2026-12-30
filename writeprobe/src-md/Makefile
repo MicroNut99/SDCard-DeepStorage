@@ -16,6 +16,9 @@ ASFLAGS += --defsym PRO=1
 else
 C = xs
 endif
+ifeq ($(CART),music)
+CCFLAGS += -DMUSIC
+endif
 OBJS = crt0.o main.o kos.o cd.o $(C)_ram.o
 
 all: m68k.bin

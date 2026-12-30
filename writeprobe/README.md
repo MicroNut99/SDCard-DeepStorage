@@ -72,6 +72,14 @@ off, once without: page 2's test 7 shows the count bank 31 kept beside the count
 | **2 MB from the sdcard into banks 16-19 (the second chip) while an SH2 reads bank 1 (the first)** | the copy right, 404 ms; **the SH2: 0 wrong of 140,352 words** |
 | The same into banks 8-11 (the first chip) | the copy right, 404 ms; the SH2: 134,557 wrong of 134,560 |
 
+**`TRMUSIC/TRMUSIC1.32X`** (`ONLY=music bash build.sh`; the PRO, with `../rbf/kit7`'s sound core beside it; a minute and a quarter):
+a game's music streamed from the sdcard into the cart's 512 KB SRAM chip, a tune made for it (`tools/make_tune.py`). Can the
+SH2s run on, reading the cart, while the MCU copies the music's next piece (tests 3 and 4: 8 KB and 16 KB a piece; 2 is the way of
+today, both waiting)? Does the music play on while 2 MB go into the first chip as a level's do, and into the second (5, 6)?
+`HELD`: samples the core had to hold because its queue was empty; `SUM`: the ring against the file, both sums by the MCU
+(`CMD_MEM_CRC`, `CMD_F_FCRC`: not tried on a console before). **In ares only so far.** ares answers the SH2s with rubbish while a
+copy into the SRAM chip runs, because nobody has measured it: there test 3 says NO, and YES with `ARES_EDIO_SRAMFREE=1`.
+
     bash build.sh        -> out/XWRITE/ and out/PROWRITE/, each with its data file (no game data)
 
 ## What is measured, X7 / X5 (`src/main_x.c`, `src-md/xs.c`)

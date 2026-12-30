@@ -29,6 +29,7 @@
  *                 COMM14, its 'RD' in COMM12, 'ST', its 'OK'): COMM4 = ms for all of it, COMM6 = 1 the MCU was still copying
  *                 when that time ended, COMM8 = ms the SH2 had the cart
  *   0x162k BYTES  12 bytes of what came, from k x 12 on, in COMM2-COMM12
+ * 0x164n: the music test (src/main_music.c, -DMUSIC; below)
  */
 #include <stdint.h>
 
@@ -51,10 +52,16 @@ static uint32_t wait_limit = 2000000UL;                          /* ~10 s: a wri
 static uint16_t last_raw, t0;
 static uint8_t  buf[1024] __attribute__((aligned(2)));
 static uint8_t  gen[1024] __attribute__((aligned(2)));
+#ifdef MUSIC
+static char paths[3][24] = {
+    { '/','T','R','M','U','S','I','C','/','L','O','A','D','.','B','I','N',0 },
+    { '/','T','R','M','U','S','I','C','/','T','U','N','E','.','B','I','N',0 }, { 0 } };
+#else
 static char paths[3][24] = {
     { '/','P','R','O','W','R','I','T','E','/','P','W','D','A','T','A','.','B','I','N',0 },
     { '/','P','R','O','W','R','I','T','E','/','N','E','W','F','I','L','E','.','B','I','N',0 },
     { '/','P','R','O','W','R','I','T','E','/','N','E','W','D','I','R','/','A','.','B','I','N',0 } };
+#endif
 static char n_dir[] = { '/','P','R','O','W','R','I','T','E','/','N','E','W','D','I','R',0 };
 static char n_root[] = { '/',0 };
 static uint8_t z_mark[8] = { 'D','E','E','P','S','T','O','W' };
@@ -328,6 +335,158 @@ static void c_lend(uint32_t addr, uint16_t units, uint16_t frames)
     COMMW(8) = (uint16_t)(t2 - t1);
 }
 
+#ifdef MUSIC
+/* ---- the music test ---------------------------------------------------------------------------------------------------
+ * A game with a sound core in the FPGA streams its music: the MCU copies TUNE.BIN piece by piece into the cart's 512 KB SRAM
+ * chip (the MCU's 0x1000000), a ring the core plays from.  Both SH2s keep off the cart while RV = 1; the slave by the
+ * hand-shake of 0x1630 ('ST' -> its 'OK'; 'GO'), the master because it waits for COMM0 in SDRAM.
+ *   0x1640 OPEN   the tune from its start, COMM8 bytes of it into the ring
+ *   0x1641 PIECE  COMM2 KB more, the SH2s kept waiting until the copy is over (as the games do today)
+ *   0x1642 PIECE  the same, but they run on as soon as the copy has begun; its end is looked for before the next command
+ *          both: COMM4 = bytes put, COMM6 = the Genesis' lines the SH2s stood still
+ *   0x1643 FILE   LOAD.BIN opened (COMM2 = 0) or the tune again at its place (COMM2 = 1): the MCU has one file at a time
+ *   0x1644 CHUNK  32 KB of LOAD.BIN, chunk COMM2, to COMM8, the SH2s waiting: COMM6 = lines
+ *   0x1645 LEND   512 KB of LOAD.BIN, from COMM2 x 512 KB, to COMM8, the SH2s running on: COMM4 = ms, COMM6 = lines still
+ *   0x1646 CRC    the ring as it is against the parts of the tune that should be there, both sums by the MCU: COMM6 = 1 the
+ *                 same, 2 not, 0 it does not say */
+#define RING_FCI 0x1000000UL
+#define RING     0x80000UL
+static uint32_t st_pos, st_w;           /* the tune's next byte, the ring's */
+static uint8_t  st_busy;                /* a copy was started and not waited for */
+
+static uint16_t vline(void)             /* the line the VDP draws (NTSC's counter: 0-EA, then E5-FF) */
+{
+    const uint16_t v = *(vu8 *)0xC00008;
+    if (*(vu8 *)0xA10001 & 0x40) return v;
+    return v > 0xEA ? v + 6 : v;
+}
+static uint16_t lines(uint16_t a)
+{
+    const uint16_t b = vline();
+    return b >= a ? b - a : b + ((*(vu8 *)0xA10001 & 0x40) ? 313 : 262) - a;
+}
+static uint16_t halt(void)              /* the slave off the cart, RV = 1 */
+{
+    uint32_t w;
+    COMMW(14) = 0x5354;
+    for (w = 0; COMMW(12) != 0x4F4B; w++) if (w > 400000UL) return 0xEE04;
+    RV_ON();
+    return 0;
+}
+static void go_on(void) { RV_OFF(); COMMW(14) = 0x474F; }
+static uint16_t copied(void)            /* the MCU's copy over? then its result */
+{
+    uint32_t n;
+    uint16_t s;
+    if (!st_busy) return 0;
+    st_busy = 0;
+    for (n = 0; n < HALT_LIMIT; n++) {
+        s = ED_SYS; if ((s & 0xFFF8) != 0x55A8) continue;
+        s = ED_SYS; if ((s & 0xFFF8) != 0x55A0) continue;
+        if (s & 0x02) continue;
+        return ed_status();
+    }
+    return 0xEE01;
+}
+static void copy(uint32_t to, uint32_t n)
+{
+    ed_cmd(0xCB); put32(to); put32(n);
+    ED_SYS = 0x02;
+    ED_DATA = 0;
+    st_busy = 1;
+}
+static uint16_t open_file(int p, uint32_t at)
+{
+    uint8_t m = 1;
+    uint16_t r;
+    ed_cmd(0xCE); (void)ed_status();
+    ed_cmd(0xC9); ed_wr(&m, 1); ed_str(paths[p]);
+    r = ed_status();
+    if (!r && at) { ed_cmd(0xCF); put32(at); r = ed_status(); }
+    return r;
+}
+static void music(uint16_t c, uint16_t a2, uint32_t a8)
+{
+    uint16_t r, a = vline(), l = 0, x4 = 0;
+    uint32_t n, sum[2] = { 0, 0 };
+    r = halt();
+    if (!r) r = copied();
+    if (r) { }
+    else if (c == 0x1640) {
+        r = open_file(1, 0);
+        for (st_pos = 0, st_w = 0; !r && st_w < a8; st_w += 8192, st_pos += 8192) { copy(RING_FCI + st_w, 8192); r = copied(); }
+        st_w &= RING - 1;
+    }
+    else if (c == 0x1641 || c == 0x1642) {
+        n = (uint32_t)a2 << 10;
+        if (n > RING - st_w) n = RING - st_w;
+        copy(RING_FCI + st_w, n);
+        st_pos += n; st_w = (st_w + n) & (RING - 1);
+        x4 = (uint16_t)n;
+        if (c == 0x1641) r = copied();
+    }
+    else if (c == 0x1643) r = a2 ? open_file(1, st_pos) : open_file(0, 0);
+    else if (c == 0x1644) {
+        ed_cmd(0xCF); put32((uint32_t)a2 << 15);
+        r = ed_status();
+        if (!r) { copy(a8, 32768); r = copied(); }
+    }
+    else if (c == 0x1645) {
+        ed_cmd(0xCF); put32((uint32_t)a2 << 19);
+        r = ed_status();
+        if (!r) {
+            uint16_t f = 7;                                     /* 512 KB: about 101 ms */
+            uint8_t v, last;
+            const uint16_t t1 = ED_TIMER;
+            copy(a8, 0x80000UL);
+            go_on();
+            l = lines(a);
+            last = *(vu8 *)0xC00008;
+            for (n = 0; f && n < 4000000UL; n++) { v = *(vu8 *)0xC00008; if (v < last && last - v > 8) f--; last = v; }
+            a = vline();
+            r = halt();
+            x4 = copied();
+            if (!r) r = x4;
+            x4 = (uint16_t)(ED_TIMER - t1);
+        }
+    }
+    else if (c == 0x1646) {
+        /* the ring's two parts: from its start up to the last piece, and the lap before that behind it */
+        const uint32_t from[2] = { 0, st_w }, len[2] = { st_w, st_pos >= RING ? RING - st_w : 0 },
+                       at[2] = { st_pos - st_w, st_pos - RING };
+        uint16_t k, said = 0, same = 0;
+        uint8_t q;
+        wait_limit = 600000UL;
+        r = open_file(1, 0);
+        for (k = 0; k < 2 && !r; k++) {
+            if (!len[k]) continue;
+            ed_cmd(0x1D); put32(RING_FCI + from[k]); put32(len[k]); put32(0);
+            ED_SYS = 0x02; ED_DATA = 0;
+            for (n = 0; n < HALT_LIMIT / 8; n++) {
+                uint16_t s = ED_SYS; if ((s & 0xFFF8) != 0x55A8) continue;
+                s = ED_SYS; if ((s & 0xFFF8) != 0x55A0) continue;
+                if (!(s & 0x02)) break;
+            }
+            if (ed_rd(&sum[0], 4, 0)) { said = 0; break; }
+            ed_cmd(0xCF); put32(at[k]); r = ed_status();
+            if (r) break;
+            ed_cmd(0xD1); put32(len[k]); put32(0);
+            if (ed_rd(&q, 1, 0) || q || ed_rd(&sum[1], 4, 0)) { said = 0; break; }
+            said = 1;
+            if (k == 0 || same != 2) same = sum[0] == sum[1] ? 1 : 2;
+        }
+        if (!said) ed_flush();
+        wait_limit = 2000000UL;
+        go_on();
+        COMMW(2) = r; COMMW(4) = 0; COMMW(6) = said ? same : 0; COMML(8) = sum[0];
+        return;
+    }
+    if (r == NOANS) ed_flush();
+    go_on();
+    COMMW(2) = r; COMMW(4) = x4; COMMW(6) = l + lines(a);
+}
+#endif
+
 void sdx_dispatch(uint16_t c)
 {
     const uint16_t a2 = COMMW(2), a12 = COMMW(12);
@@ -335,6 +494,9 @@ void sdx_dispatch(uint16_t c)
     const uint8_t h = (uint8_t)(c >> 8), l = (uint8_t)c;
     uint8_t m = (uint8_t)a2;
     __asm__ volatile("move.w #0x2700,%%sr" : : : "cc");
+#ifdef MUSIC
+    if ((c & 0xFFF0) == 0x1640) { music(c, a2, a8); COMMW(0) = 0; return; }
+#endif
     if (h == 0x14) gen_fill(a2);
     RV_ON();
     t0 = ED_TIMER;
