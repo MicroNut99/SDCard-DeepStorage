@@ -31,6 +31,33 @@ the data right every time, and without stopping the game for longer than a CD re
 menu: the menu is what writes a game's save to the sdcard. The X5 kept its saves without it. [How, and which carts need
 it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart-before-the-power-goes-off).
 
+## What that means in a game
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/speed_dark.svg">
+  <img alt="Bar chart: seconds to read a game's file from a 1x CD-ROM, the X7, the X5 and the PRO, and the time to write a save" src="charts/speed_light.svg" width="880">
+</picture>
+
+| The game reads | CD-ROM, 1x | X7 | X5 | PRO |
+|---|---|---|---|---|
+| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 19 s | 4.7 s | **0.8 s** |
+| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 9.8 s | 2.4 s | **0.4 s** |
+| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 7.4 s | 1.8 s | **0.3 s** |
+| *read speed* | *150 KB/s* | *202 KB/s* | *829 KB/s* | *5,070 KB/s* |
+
+| The game writes | CD-ROM | X7 | X5 | PRO |
+|---|---|---|---|---|
+| **Tomb Raider**: a save, 4 KB | cannot | not tried on a console | **113-133 ms** | works, not timed yet |
+| *write speed* | - | - | *30-36 KB/s, a sector at a time* | - |
+
+- The speeds were read off a console's screen. **The times are worked out from them** (the file's size divided by the speed);
+  a game's own loading adds its unpacking to that, and a CD drive its seeking.
+- **The X7's figure is not its best.** Its probe used a slower way of reading; the X5 does 189 KB/s with that one and 829 with
+  the fast one. The [X5 probe](xseries/x5probe/README.md) runs on an X7 too and would tell.
+- **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 157 KB/s, and
+  there the X5's 829 KB/s is the faster one.
+- The chart is made by [`charts/make_speed_chart.py`](charts/make_speed_chart.py): a new measurement goes in there.
+
 ## What the Pro gives a game
 
 - **Between stages:** a 1.5 MB stage in ~0.3 s, all 14 MB of the cart's memory in ~2.8 s.
@@ -87,7 +114,7 @@ branch `sdcard` (`OpenLaraCD32X/SD.md`).
 | Folder | What |
 |---|---|
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
-| [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the X7's registers and rules, the mapper probe, the SD probe, a driver |
+| [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the registers and rules, the X7's two probes, the X5's probe, a driver, how to save |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no sdcard in the Genesis / 32X game mode** (console, a clone) |
 | [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the sdcard in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
 | [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit7/mega-pro.rbf` (stereo 44,100 Hz music at 8 bits a sample, streamed from the sdcard), `kit6/mega-pro.rbf` (the same at 4 bits) and `kit3/mega-pro.rbf` (the smallest) |
