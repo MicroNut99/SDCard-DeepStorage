@@ -8,6 +8,7 @@ READ = [                       # cart, KB/s (KB = 1,024 bytes), where it was mea
     ("CD-ROM, 1x", 150, "the CD-ROM standard"),
     ("X7", 939, "writeprobe, run 5E20"),
     ("X5", 932, "writeprobe, run 5E20"),
+    ("X3", 944, "xseries/x3probe, run 5E62 (the same test on a Genesis with no 32X)"),
     ("PRO", 5070, "medpro, the bulk copy into the cart's memory"),
 ]
 GAMES = [                      # game, what is read, bytes
@@ -19,16 +20,18 @@ GAMES = [                      # game, what is read, bytes
 avg = lambda *v: sum(v) / len(v)
 W8_X7 = avg(32.9, 31.9, 33.0)  # ms for 8 KB written, 16 sectors one by one: writeprobe, run 5E20, three runs on the X7
 W8_X5 = 40.8                   # the same on the X5, one run (another make of sdcard)
+W8_X3 = 59.4                   # the same on the X3, one run (the card took its time once: its 32 KB went at 223 KB/s, 36 ms for 8)
 W8_PRO = (avg(5, 6), avg(19, 20), avg(3, 6))   # to open the file, write 8 KB, close it: writeprobe, run 5E21, two runs
 SAVE_KB = 4                    # what Tomb Raider writes for a save
 WRITE = [("CD-ROM, 1x", None, "cannot be written"),
          ("X7", W8_X7 * SAVE_KB / 8, None),
          ("X5", W8_X5 * SAVE_KB / 8, None),
+         ("X3", W8_X3 * SAVE_KB / 8, None),
          ("PRO", W8_PRO[0] + W8_PRO[1] * SAVE_KB / 8 + W8_PRO[2], None)]
 
 THEME = {
-    "light": dict(bg="#ffffff", ink="#191919", ink2="#666666", grid="#e4e4e4", cd="#9a9a9a", X7="#00b894", X5="#f47230", PRO="#257de0"),
-    "dark":  dict(bg="#191919", ink="#efefef", ink2="#9c9c9c", grid="#363636", cd="#7d7d7d", X7="#00a888", X5="#e76624", PRO="#338ced"),
+    "light": dict(bg="#ffffff", ink="#191919", ink2="#666666", grid="#e4e4e4", cd="#9a9a9a", X7="#00b894", X5="#f47230", X3="#b0489e", PRO="#257de0"),
+    "dark":  dict(bg="#191919", ink="#efefef", ink2="#9c9c9c", grid="#363636", cd="#7d7d7d", X7="#00a888", X5="#e76624", X3="#c0559f", PRO="#338ced"),
 }
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 W, X0, PX = 880, 132, 640
@@ -51,7 +54,7 @@ def secs(v):
 
 def make(mode):
     c = THEME[mode]
-    color = {"CD-ROM, 1x": c["cd"], "X7": c["X7"], "X5": c["X5"], "PRO": c["PRO"]}
+    color = {"CD-ROM, 1x": c["cd"], "X7": c["X7"], "X5": c["X5"], "X3": c["X3"], "PRO": c["PRO"]}
     o = []
     y = 34
     o.append(text(24, y, "How long the game waits for the sdcard", c["ink"], 20, 600))
@@ -85,7 +88,7 @@ def make(mode):
     o.append(text(24, y, "Milliseconds to write Tomb Raider's 4 KB save into its file. Much shorter than the times above: 1,000 ms = 1 s.", c["ink2"], 13))
     y += 18
     wtop = y
-    wmax = 25.0
+    wmax = 34.0
     body = []
     for name, ms, note in WRITE:
         body.append(text(X0 - 10, y + 13.5, name + (note if ms is not None and note else ""), c["ink"], 13, 400, "end"))

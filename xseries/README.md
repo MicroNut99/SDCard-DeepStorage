@@ -3,6 +3,8 @@
 **Measured on an X3 (30 Dec 2026, [x3probe/](x3probe/README.md), run 5E5A, three times; a Genesis with no 32X):** the X7's registers,
 7 MB of memory, the sdcard at **876 KB/s** with every word right, **and written** (CMD24): the count in the file went 0, 1, 2, 3 over
 the cart's reset button and a power-off. It has no save memory of its own: bank 31's upper half is bank 15's.
+With the X5's and X7's speed test (run 5E62): read at **944 KB/s**, written at 223 KB/s (a sector at a time) to 676 KB/s (one command for
+many), every byte right.
 
 **Measured on an X5 (29 Dec 2026, [x5probe/](x5probe/README.md)):** the X7's registers, 7 MB of memory, and the sdcard at
 **829 KB/s** with every word right, **and written** (CMD24). With the X7's test the same day ([../writeprobe/](../writeprobe/README.md)): read at
@@ -80,7 +82,7 @@ done, and none of this is needed.
   twice with writeprobe, 29 Dec 2026; in the filmed one the owner used the power switch first and the button after it, which is
   the wrong way round for a save).
 - The X3 with a 32X: the SH2s reading it with RV = 0, and everything a 32X game does. The one here is wired inside a Genesis and
-  is off while anything is in the console's slot. Its writing speed too (the probe's 16 KB is mostly the probe's own work).
+  is off while anything is in the console's slot.
 - More than one X7 and more than one SDHC card.
 
 ## Sources

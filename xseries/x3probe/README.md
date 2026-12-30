@@ -68,7 +68,22 @@ Everything runs from work RAM, every wait has a limit, and the card's file syste
 sectors inside X3SDDATA.DAT, each after it was read and carries the zone's mark. Banks 14 and 15 are read, never
 written. The header declares no save RAM, so the cart's menu keeps no save for it. (The three runs left the card in order: the menu listed it and started the probe each time.)
 
-## The speed test (`ROM=speed bash build.sh`, not run on a console yet)
+## The speed test (`ROM=speed bash build.sh`)
+
+**Measured (30 Dec 2026, the owner's video of 01:08, run 5E62, one run; its sdcard: `SC32G`, maker 03, 29.5 GB, SDHC):**
+
+| | X3 | X5 | X7 |
+|---|---|---|---|
+| **Read, 16 moves in a row** | **944 KB/s**, right | 932 | 939 |
+| Straight into the cart's memory | 927 KB/s, right | 914 | 922 |
+| The loop of `../x7sd` / a byte at a time | 218 / 176 KB/s, right | 217 / 176 | 218 / 176 |
+| **Write, a command for each sector**: 16 in a row, bytes, 16-bit | **223**, 94, 89 KB/s, all right | 196, 73, 74 | 254, 102, 84 |
+| **Write, one command for all** | **676**, 130, 108 KB/s, all right | 694, 130, 110 | 618, 130, 109 |
+| The slowest sector | 7.1 to 27.4 ms with a command each, 4.0 to 5.8 ms with one for all | 2.5-30.1, 1.0-4.8 | 5.2-18.5, 5.6-11.9 |
+| The card's own time a sector | 1.39 ms with a command each, 0.14 ms with one for all | 1.72, 0.10 | 1.13, 0.20 |
+| A save: 512 bytes; 8 KB; 8 KB with one command | 5.1; 59.4; 16.5 ms | 30.4; 40.8; 12.3 | 6.2; 32.9; 17.1 |
+
+The X5's and X7's are writeprobe's run 5E20, on a 32X. **Open:** bank 31 over the reset button and over a power-off (the second and the third start).
 
 `out/X3SPEED/`: `X3SPEED.BIN` and `X3WDATA.DAT`. The X5's and X7's speed test ([writeprobe](../../writeprobe/README.md), the same
 `src-md/xs.c`) with no 32X: reading, writing, a save of 512 bytes and of 8 KB, so the X3 can go beside them in the chart. One page,

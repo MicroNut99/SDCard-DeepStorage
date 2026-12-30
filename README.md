@@ -5,7 +5,7 @@ game runs, instead of from a CD drive or a ROM that has to hold everything. Sega
 
 **Proven on the console: the Mega EverDrive PRO (reading, writing, making files and folders), the Mega EverDrive X5**
 (reading at 932 KB/s, writing), **the Mega EverDrive X7** (reading at 939 KB/s, writing) **and, for a Genesis game, the Mega
-EverDrive X3** (reading at 876 KB/s, writing; not run with a 32X yet).
+EverDrive X3** (reading at 944 KB/s, writing; not run with a 32X yet).
 **Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the sdcard. Other third-party carts are next; until their probe has run on a console, nothing here applies
 to them.
 
@@ -22,7 +22,7 @@ the data right every time, and without stopping the game for longer than a CD re
 | **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself, 14 MB of it | **939 KB/s** (16-bit auto-read, 16 moves in a row), 218 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 254 KB/s** a sector at a time, **618 KB/s** with one command for many | **proven on the console**, 22 and 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
 | **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **932 KB/s** (16-bit auto-read, 16 moves in a row), 217 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 196 KB/s** a sector at a time, **694 KB/s** with one command for many | **proven on the console**, 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x5probe/](xseries/x5probe/README.md) |
-| **Mega EverDrive X3** | yes: as the X5 and X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; no save chip of its own | **876 KB/s** (16-bit auto-read, 16 moves in a row; the X5 made 829 in the same test), 191 KB/s with a slower loop, 98 KB/s a byte at a time; **writes**: right, the speed not measured | **proven on the console for a Genesis game**, 30 Dec 2026: [xseries/x3probe/](xseries/x3probe/README.md). With a 32X: not run |
+| **Mega EverDrive X3** | yes: as the X5 and X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; no save chip of its own | **944 KB/s** (16-bit auto-read, 16 moves in a row), 218 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 223 KB/s** a sector at a time, **676 KB/s** with one command for many | **proven on the console for a Genesis game**, 30 Dec 2026: [xseries/x3probe/](xseries/x3probe/README.md). With a 32X: not run |
 | other third-party carts | most expose none | - | - | probe each one |
 
 1x CD-ROM: 150 KB/s. Every figure above was read off the console's screen; none is an estimate.
@@ -36,34 +36,35 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/speed_dark.svg">
-  <img alt="Bar chart: seconds to read a game's file from a 1x CD-ROM, the X7, the X5 and the PRO, and the time to write a save" src="charts/speed_light.svg" width="880">
+  <img alt="Bar chart: seconds to read a game's file from a 1x CD-ROM, the X7, the X5, the X3 and the PRO, and the time to write a save" src="charts/speed_light.svg" width="880">
 </picture>
 
-| The game reads | CD-ROM, 1x | X7 | X5 | PRO |
-|---|---|---|---|---|
-| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 4.2 s | 4.2 s | **0.8 s** |
-| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 2.1 s | 2.1 s | **0.4 s** |
-| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 1.7 s | 1.7 s | **0.3 s** |
-| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 1.6 s | 1.6 s | **0.3 s** |
-| *read speed* | *150 KB/s* | *939 KB/s* | *932 KB/s* | *5,070 KB/s* |
+| The game reads | CD-ROM, 1x | X7 | X5 | X3 | PRO |
+|---|---|---|---|---|---|
+| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 4.2 s | 4.2 s | 4.2 s | **0.8 s** |
+| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 2.1 s | 2.1 s | 2.1 s | **0.4 s** |
+| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 1.7 s | 1.7 s | 1.7 s | **0.3 s** |
+| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 1.6 s | 1.6 s | 1.6 s | **0.3 s** |
+| *read speed* | *150 KB/s* | *939 KB/s* | *932 KB/s* | *944 KB/s* | *5,070 KB/s* |
 
-| The game writes | CD-ROM | X7 | X5 | PRO |
-|---|---|---|---|---|
-| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | **20 ms** | **20 ms** |
-| A save of 8 KB, measured | cannot | 32-33 ms; 17 with one command | 41 ms; 12 with one command | 24-32 ms |
-| *write speed, small pieces* | - | *254-275 KB/s* | *196 KB/s* | *400-421 KB/s* |
-| *write speed, one command for all* | - | *594-639 KB/s* | *694 KB/s* | *1,261-1,306 KB/s, from the cart's memory* |
+| The game writes | CD-ROM | X7 | X5 | X3 | PRO |
+|---|---|---|---|---|---|
+| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | **20 ms** | **30 ms** | **20 ms** |
+| A save of 8 KB, measured | cannot | 32-33 ms; 17 with one command | 41 ms; 12 with one command | 59 ms; 17 with one command | 24-32 ms |
+| *write speed, small pieces* | - | *254-275 KB/s* | *196 KB/s* | *223 KB/s* | *400-421 KB/s* |
+| *write speed, one command for all* | - | *594-639 KB/s* | *694 KB/s* | *676 KB/s* | *1,261-1,306 KB/s, from the cart's memory* |
 
 - The speeds were read off a console's screen. **The times are worked out from them** (the file's size divided by the speed);
   a game's own loading adds its unpacking to that, and a CD drive its seeking.
 - **Diablo runs on the PRO only**: that port draws with the PRO's FPGA. The other bars are what reading its file would take there.
-- **The X7 and the X5 are the same speed** for a game. What differs in the writing is as likely the sdcard as the cart: each had
-  its own (the X7 a SanDisk, the X5 a Samsung, by the cards' maker numbers), and a card now and then takes 10 to 30 ms for one sector.
+- **The X7, the X5 and the X3 are the same speed** for a game. What differs in the writing is as likely the sdcard as the cart (in the X7
+  and the X3 a SanDisk, in the X5 a Samsung, by the cards' maker numbers): a card now and then takes 10 to 30 ms for one sector. The X3's
+  save is from one run, slower than its own 32 KB in the same run would make it (18 ms for 4 KB).
+- **The X3 was measured on a Genesis with no 32X**, with a Genesis build of the same test; the X7, the X5 and the PRO on a 32X.
 - **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 350 KB/s, and
-  there the X7 and the X5 are faster.
-- **The PRO's save** is the file opened (5-6 ms), written and closed (3-6 ms). The X7 and X5 know where the file is on the card
+  there the X7, the X5 and the X3 are faster.
+- **The PRO's save** is the file opened (5-6 ms), written and closed (3-6 ms). The X7, X5 and X3 know where the file is on the card
   and write at once.
-- **The X3 is not in the chart**: it has run the first probe only (876 KB/s, where the X5 made 829), not the test the bars come from.
 - The chart is made by [`charts/make_speed_chart.py`](charts/make_speed_chart.py): a new measurement goes in there.
 
 ## What the Pro gives a game
