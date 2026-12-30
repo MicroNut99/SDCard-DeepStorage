@@ -160,7 +160,7 @@ console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`
   answer: its firmware is version `0112` of 15 Feb 2024 (read with `CMD_SYS_INF`, 29 Dec 2026), and krikzz's sample says the command
   needs v24.xxxx or newer (the first of the date-numbered ones). Until then the games keep their files in a folder with a fixed name.
 - One PRO, one X7, one X5, and one or two sdcards so far.
-- Loading in the background (below) in a whole game, with a game's own FPGA core, and into the 512 KB SRAM chip.
+- Loading in the background (above) in a whole game, with a game's own FPGA core, and into the 512 KB SRAM chip.
 
 ## Licence
 
