@@ -17,12 +17,13 @@ GAMES = [                      # game, what is read, bytes
     ("Tomb Raider", "the first level (Caves), 1.5 MB", 1539784),
 ]
 W8_X7 = 32.9                   # ms for 8 KB written, 16 sectors one by one: writeprobe, run 5E20
+W8_PRO = (5, 19, 3)            # ms to open the file, write 8 KB, close it, 16 moves in a row: writeprobe, run 5E21
 W16 = (450, 533)               # ms for 16 KB written, 32 sectors one by one: xseries/x5probe, run 5E05, three runs
 SAVE_KB = 4                    # what Tomb Raider writes for a save
 WRITE = [("CD-ROM, 1x", None, "cannot be written"),
          ("X7", W8_X7 * SAVE_KB / 8, None),
          ("X5", W16[0] * SAVE_KB / 16, " *"),
-         ("PRO", None, "works (a game's saves), not timed yet")]
+         ("PRO", W8_PRO[0] + W8_PRO[1] * SAVE_KB / 8 + W8_PRO[2], None)]
 
 THEME = {
     "light": dict(bg="#ffffff", ink="#191919", ink2="#666666", grid="#e4e4e4", cd="#9a9a9a", X7="#00b894", X5="#f47230", PRO="#257de0"),
@@ -85,7 +86,7 @@ def make(mode):
     o.append(text(24, y, "Milliseconds to write Tomb Raider's 4 KB save into its file. Another scale than above: 1,000 ms = 1 s.", c["ink2"], 13))
     y += 18
     wtop = y
-    wmax = 200.0
+    wmax = 130.0
     body = []
     for name, ms, note in WRITE:
         body.append(text(X0 - 10, y + 13.5, name + (note if ms is not None and note else ""), c["ink"], 13, 400, "end"))

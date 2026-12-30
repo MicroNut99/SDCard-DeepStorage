@@ -22,11 +22,14 @@ A command is `'+'`, `'+' ^ 0xFF`, `cmd`, `cmd ^ 0xFF`, its arguments big-endian,
 |---|---|---|
 | 0x10 STATUS | - | `0xA5`, the **previous** command's result |
 | 0xC0 DISK_INIT, 0xC5 DIR_LD | path | mount, list (DIR_LD "/" = 0: the card is mounted) |
-| 0xC9 FOPN | mode, path (u16 length + bytes) | open (mode 1 = read) |
+| 0xC9 FOPN | mode, path (u16 length + bytes) | open. FatFs' modes: 1 read, 3 read + write the file as it is, 0x0A a new file, 0x32 write at its end |
 | 0xCF FPTR | u32 offset | seek |
 | 0xD0 FINFO | path | size and name |
 | **0xCA FRD** | u32 length (<= 512) | a result byte, then the bytes through FIFODATA |
 | **0xCB FRD_MEM** | u32 cart address, u32 length | **the MCU copies the file into the cart's PSRAM**; the 68000 writes SYSSTAT = 2 and a 0 byte, then waits (in work RAM) for SYSSTAT `55A8` then `55A0` with bit 1 clear (krikzz's `ed_halt_app`) |
+| **0xCC FWR** | u32 length | write: a result byte before each 1 KB, then that KB through FIFODATA; STATUS at the end |
+| **0xCD FWR_MEM** | u32 cart address, u32 length | the MCU copies the cart's PSRAM into the file; started and waited for as FRD_MEM |
+| 0xD2 DIR_MK | path | a new folder (`00` made, `08` there already) |
 | 0xCE FCLOSE | - | close |
 | 0x31 ROM_PATH | - | **no reply** on the firmware measured: keep the files in a fixed folder |
 
@@ -44,6 +47,18 @@ The address of a bulk copy is the cart's PSRAM byte address: bank x 0x80000 (16 
 | Bulk data | right for the 68000 and both SH2s | **right in every 64 KB block**, five runs; right in all 16 copies made while the core was working |
 | FIFO, card -> 68000 RAM | **157 KB/s** (256 KB in 1,626 ms) | **156-157 KB/s**, right |
 | SH2 cart reads during a bulk copy | **all wrong** (`D0D0`), even with RV = 0; the copy not harmed | - |
+
+**29 Dec 2026, stock core ([../writeprobe/](../writeprobe/README.md), run 5E21), all read back and right:**
+
+| | |
+|---|---|
+| FIFO, card -> 68000 RAM, 16 `move.b` in a row | **350 KB/s** (the loop above again: 154) |
+| FIFO, 68000 RAM -> card, 16 `move.b` in a row | **467 KB/s** over 64 KB, 421 over 8 KB (a plain loop 170 and 163) |
+| Opening a file / closing it after a write | 5-6 ms / 2-4 ms |
+| A save of 8 KB: open + write + close | 24-30 ms over ten saves; 512 bytes 16 ms |
+| FWR_MEM, the cart's memory -> card | **1,261 KB/s** (2 MB in 1,623 ms); 8 KB in 8 ms, 64 KB in 51, 512 KB in 426 |
+| A new file, 512 KB from the cart's memory | 6 ms to make it, 404 to write, 9 to close; 64 KB more at its end: 135 ms |
+| A new folder, a file in it | made, right |
 
 ## 3. The rules for a game
 

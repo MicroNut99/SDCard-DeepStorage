@@ -17,7 +17,19 @@ Two ROMs, one for the Mega EverDrive X7 / X5 and one for the PRO.
 | Bank 31, first run | `FF`, marks written; a second run will tell whether they last |
 | An SH2 on the cart while the 68000 has RV = 1 | 401,731 wrong words of 622,592: keep it off, as on the X5 and the PRO |
 
-**Not run yet:** the X5 and the PRO.
+## Measured on a PRO (29 Dec 2026, the owner's video of 18:12, run 5E21; the stock core)
+
+| | |
+|---|---|
+| Read by the MCU into the cart's memory | 2 MB in 401 ms, 5,107 KB/s, right |
+| **Read by the 68000 through the FIFO** | **350 KB/s with 16 moves in a row**, 154 with a plain loop, both right |
+| **Write by the 68000 through the FIFO** | 64 KB: **467 KB/s** with 16 moves in a row, 170 with a plain loop; 8 KB: 421 and 163 |
+| **A save: open + write + close** | 512 bytes 6 + 6 + 4 = 16 ms; **8 KB 5 + 19 + 3 = 27 ms**, ten in a row 24 to 30 ms; 64 KB 144 ms |
+| **Write by the MCU from the cart's memory** | **2 MB in 1,623 ms, 1,261 KB/s**, right; 8 KB in 8 ms, 64 KB in 51, 512 KB in 426 |
+| **A new file made by the game** | 512 KB: 6 ms to make it, 404 to write, 9 to close; 64 KB more at its end 135 ms, its size and data right |
+| A new folder, a file in it | made; the file right |
+
+**Not run yet:** the X5.
 
 | Sdcard folder | Start | Cart |
 |---|---|---|
@@ -37,7 +49,7 @@ off, once without: page 2's test 7 shows the count bank 31 kept beside the count
 | Line | |
 |---|---|
 | `1 CART` | `0xA130E4`: `400D` an X7, `4069` an X5; the sdcard's own name, maker and size; the file |
-| `2 READ` | a byte at a time; the loop `../xseries/x7sd` used (202 KB/s on the X7); **16 moves in a row (829 KB/s on the X5, not tried on the X7)**; the same straight into the cart's memory. Each timed, then again with every word checked |
+| `2 READ` | a byte at a time; the loop `../xseries/x7sd` used (202 KB/s on the X7); **16 moves in a row (829 KB/s on the X5 with its own probe)**; the same straight into the cart's memory. Each timed, then again with every word checked |
 | `3 WRITE` | 32 KB with a command for each sector (CMD24) and 64 KB with one for all (CMD25), each a byte at a time, in the 16-bit mode with the ready bit waited for, and 16 moves in a row. All of it read back. `MAX` the slowest sector |
 | `CARD BUSY A SECTOR` | how long the card itself took, with a command each / one for all: that part no loop makes faster |
 | `4 SAVE` | 512 bytes; 8 KB with a command for each sector / with one |
@@ -54,7 +66,7 @@ card's file system is never written.
 
 | Line | |
 |---|---|
-| `2 READ` | 2 MB by the cart's MCU into the cart (5,000 KB/s before); 256 KB through the FIFO by the 68000 (157 KB/s before) and with 16 moves in a row (`X16`), not tried before |
+| `2 READ` | 2 MB by the cart's MCU into the cart (5,000 KB/s before); 256 KB through the FIFO by the 68000 (157 KB/s before) and with 16 moves in a row (`X16`) |
 | `3 BY THE 68000` | written through the FIFO (`CMD_F_FWR`) into the file as it is: open + write + close in ms, then the writing alone in KB/s. Ten saves of 8 KB: the quickest and the slowest |
 | `4 BY THE MCU` | the cart's memory written into the file (`CMD_F_FWR_MEM`), 8 KB to 2 MB; the 2 MB loaded back and checked |
 | `5 A NEW FILE` | made by the game, 512 KB, then 64 KB more at its end; a folder (`00` made, `08` there already) and a file in it |

@@ -93,11 +93,12 @@
 <text x="122.0" y="761.5" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">CD-ROM, 1x</text>
 <text x="140.0" y="761.5" font-size="13" font-weight="400" text-anchor="start" fill="#9c9c9c">cannot be written</text>
 <text x="122.0" y="785.5" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">X7</text>
-<path d="M132.0 772.0h48.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-48.6z" fill="#00a888"/>
-<text x="192.6" y="785.5" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">16 ms</text>
+<path d="M132.0 772.0h77.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-77.0z" fill="#00a888"/>
+<text x="221.0" y="785.5" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">16 ms</text>
 <text x="122.0" y="809.5" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">X5 *</text>
-<path d="M132.0 796.0h356.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-356.0z" fill="#e76624"/>
-<text x="500.0" y="809.5" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">113 ms</text>
+<path d="M132.0 796.0h549.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-549.8z" fill="#e76624"/>
+<text x="693.8" y="809.5" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">113 ms</text>
 <text x="122.0" y="833.5" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">PRO</text>
-<text x="140.0" y="833.5" font-size="13" font-weight="400" text-anchor="start" fill="#9c9c9c">works (a game's saves), not timed yet</text>
+<path d="M132.0 820.0h82.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-82.2z" fill="#338ced"/>
+<text x="226.2" y="833.5" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">18 ms</text>
 </svg>

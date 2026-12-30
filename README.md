@@ -3,7 +3,7 @@
 **A flash cart's sdcard as a game's deep storage**: keep the game's data in files on the sdcard and fetch it while the
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
-**Proven on the console: the Mega EverDrive PRO (reading, and writing a file: a game's saves), the Mega EverDrive X5**
+**Proven on the console: the Mega EverDrive PRO (reading, writing, making files and folders), the Mega EverDrive X5**
 (reading at 829 KB/s, writing) **and the Mega EverDrive X7** (reading at 939 KB/s, writing).
 **Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the sdcard. The X3 is expected to be as the X5
 (nobody here has one), and other third-party carts are next; until their probe has run on a console, nothing here applies
@@ -18,7 +18,7 @@ the data right every time, and without stopping the game for longer than a CD re
 
 | Cart | Game-side file access | Bulk (sdcard -> cart memory) | Into the CPU's RAM | Status |
 |---|---|---|---|---|
-| **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **157 KB/s** (FIFO, 512 B a command) | **proven on the console**, 16-21 Dec 2026: [medpro/](medpro/README.md) |
+| **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **350 KB/s** (FIFO, 512 B a command, 16 moves in a row), 154-157 with a plain loop; **writes 421-467 KB/s** the same way, **1,261 KB/s** from the cart's memory | **proven on the console**, 16-29 Dec 2026: [medpro/](medpro/README.md), [writeprobe/](writeprobe/README.md) |
 | **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself, 14 MB of it | **939 KB/s** (16-bit auto-read, 16 moves in a row), 218 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 254 KB/s** a sector at a time, **618 KB/s** with one command for many | **proven on the console**, 22 and 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
 | **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **829 KB/s** (16-bit auto-read, 16 moves in a row), 189 KB/s with the X7 test's loop, 97 KB/s a byte at a time; **writing a sector works** | **proven on the console**, 29 Dec 2026: [xseries/x5probe/](xseries/x5probe/README.md) |
@@ -48,24 +48,27 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 
 | The game writes | CD-ROM | X7 | X5 | PRO |
 |---|---|---|---|---|
-| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | 113-133 ms, an older test | works, not timed yet |
-| *write speed, a sector at a time* | - | *254 KB/s* | *30-36 KB/s* | - |
-| *write speed, one command for all* | - | *618 KB/s* | *not tried* | - |
+| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | 113-133 ms, an older test | **18 ms** |
+| A save of 8 KB, measured | cannot | 33 ms, 17 with one command | not timed | 24-30 ms, ten saves |
+| *write speed, small pieces* | - | *254 KB/s* | *30-36 KB/s* | *421 KB/s* |
+| *write speed, one command for all* | - | *618 KB/s* | *not tried* | *1,261 KB/s, from the cart's memory* |
 
 - The speeds were read off a console's screen. **The times are worked out from them** (the file's size divided by the speed);
   a game's own loading adds its unpacking to that, and a CD drive its seeking.
 - **Diablo runs on the PRO only**: that port draws with the PRO's FPGA. The other bars are what reading its file would take there.
 - **The X7 and the X5 were timed with different tests.** The X7's is the newer one ([writeprobe/](writeprobe/README.md)) and wastes
   less time around the reading and writing; the X5's figures will change when the same test has run on it.
-- **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 157 KB/s, and
-  there the X5's 829 KB/s is the faster one.
+- **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 350 KB/s, and
+  there the X7's 939 KB/s and the X5's 829 are faster.
+- **The PRO's save** is the file opened (5 ms), written and closed (3 ms). The X7 and X5 know where the file is on the card and
+  write at once.
 - The chart is made by [`charts/make_speed_chart.py`](charts/make_speed_chart.py): a new measurement goes in there.
 
 ## What the Pro gives a game
 
 - **Between stages:** a 1.5 MB stage in ~0.3 s, all 14 MB of the cart's memory in ~2.8 s.
 - **During play:** a 32 KB bulk copy costs ~7 ms (about 1 ms a command plus the bytes); the FIFO streams ~2.6 KB a
-  frame at 60 fps with the cart free for the CPUs.
+  frame at 60 fps with a plain loop, ~5.8 KB with 16 moves in a row, with the cart free for the CPUs.
 - **Under a game's own FPGA core:** the MCU answers and the bulk copy runs at the same speed and lands right in every
   block (a Diablo port's renderer core, five console runs, 21 Dec 2026) - so a game can have its own mapper or
   accelerator and still use the sdcard.
@@ -118,7 +121,7 @@ branch `sdcard` (`OpenLaraCD32X/SD.md`).
 |---|---|
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the registers and rules, the X7's two probes, the X5's probe, a driver, how to save |
-| [`writeprobe/`](writeprobe/README.md) | the write speed tests: one ROM for the X7 and X5 (run on an X7), one for the PRO |
+| [`writeprobe/`](writeprobe/README.md) | the write speed tests: one ROM for the X7 and X5, one for the PRO; run on an X7 and a PRO |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no sdcard in the Genesis / 32X game mode** (console, a clone) |
 | [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the sdcard in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
 | [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit7/mega-pro.rbf` (stereo 44,100 Hz music at 8 bits a sample, streamed from the sdcard), `kit6/mega-pro.rbf` (the same at 4 bits) and `kit3/mega-pro.rbf` (the smallest) |
@@ -149,8 +152,6 @@ console's data and sums, and a 68000 read of the cart with RV = 1 is reported (`
 
 ## Not known yet
 
-- Writing to the sdcard by a bulk copy from cart memory (`CMD_F_FWR_MEM`), and making or growing a file from a game.
-  (Writing into a file that is already there, `CMD_F_FWR`, is proven: a game's saves, 25 Dec 2026.)
 - One console, one sdcard, one EverDrive firmware so far (the one that does not answer `CMD_ROM_PATH`, 0x31).
 - A core that shares the PSRAM between the MCU and the CPUs (krikzz's MegaColor player does): copies while the CPUs
   keep reading the cart.
@@ -234,15 +235,16 @@ other does not.
 - **In-game writing to the sdcard by the console's own CPUs.** A game running on the console (a 32X game: the SH2s
   play it, the 68000 talks to the cart's MCU) writes its saves into a file on the sdcard while it runs, and they are
   there after a power-off: seen on a console, 25 Dec 2026. How: the file is made beforehand at its full size, 4 KB is
-  rewritten in place and read back, nothing is created or grown. **No program in krikzz's repositories does this**: his
+  rewritten in place and read back. From 29 Dec 2026 ([writeprobe/](writeprobe/README.md)) also: a file made by the game,
+  64 KB added at its end, a new folder, and 2 MB of the cart's memory written by the MCU. **No program in krikzz's repositories does this**: his
   68000 programs (the `edio` sample, the MegaColor player, `doom-68k`, SSF-FS) carry the write commands in their
   library and never call them. The one game of his that writes, Mega-RV, does it from a CPU inside the cart's FPGA
   (below).
 - **The 32X.** His repositories say nothing about it. Here: the MCU's registers answer only with RV = 1; that code runs
   from the 68000's work RAM with both SH2s kept off the cart; an SH2's cart reads during a bulk copy are all wrong,
   whatever RV is.
-- **Figures read off a console**: 5,067-5,074 KB/s for a bulk copy over 7 MB, 32 KB in 7 ms, 157 KB/s through the FIFO
-  into the CPU's RAM. (He gives one: about 100 ms for a 512 KB bank.)
+- **Figures read off a console**: 5,067-5,074 KB/s for a bulk copy over 7 MB, 32 KB in 7 ms, 350 KB/s through the FIFO
+  into the CPU's RAM (157 with a plain loop); writing 467 KB/s that way and 1,261 KB/s from the cart's memory. (He gives one: about 100 ms for a 512 KB bank.)
 - **MD+ and the sdcard exclude each other**: with a `.cue` beside the ROM the MCU leaves the file commands unread.
 - **The ROM header**: a 32X SSF ROM declaring save RAM with I/O `J6CM` got no answer from the MCU.
 - **`CMD_ROM_PATH` (0x31) gave no reply** on the firmware measured here. His SSF-FS depends on that command: the two do
@@ -258,7 +260,7 @@ other does not.
 
 - **Writing from a CPU inside the cart**: Mega-RV's Doom runs on a RISC-V CPU in the FPGA, not on the console's CPU.
   It makes a save folder for each WAD and writes save files, its settings and a crash log to the sdcard
-  (`ed_fs_dir_make`, `FA_CREATE_ALWAYS`, `ed_fs_file_write`). Making or growing a file has not been done here.
+  (`ed_fs_dir_make`, `FA_CREATE_ALWAYS`, `ed_fs_file_write`).
 - **The first memory chip stays usable while the MCU copies into the second**: SSF-FS keeps its bank-switch code and
   the interrupt handlers running from the first 8 MB during a copy. Here the CPUs keep off the whole cart during a copy
   (on a 32X, RV = 1 takes the cart from the SH2s anyway). Not tried here on a plain Genesis.
