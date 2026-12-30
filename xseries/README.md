@@ -76,7 +76,7 @@ done, and none of this is needed.
 - The X7's bank 31 with the reset button and the menu **before** the power goes off. Lost at every power-off so far (run 7A08, and
   twice with writeprobe, 29 Dec 2026; in the filmed one the owner used the power switch first and the button after it, which is
   the wrong way round for a save).
-- The X3: nothing measured. By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
+- The X3: nothing measured; [x3probe/](x3probe/README.md) is ready (a Genesis with no 32X). By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
   with the ROM's memory.
 - More than one X7 and more than one SDHC card.
 

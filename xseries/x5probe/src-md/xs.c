@@ -11,7 +11,9 @@
  * RULES: every command runs with RV = 1 (but 0x12, which switches it per sector) and interrupts off. With RV = 1 the
  * cart is not at 0x880000 and a read there never ends, so all of this file, code and constants, goes to work RAM (the
  * Makefile renames every section into .data and stops the build if one is left) and no string literal is used. Every
- * wait has a limit. The same file runs on a PC against a pretend card (tools/hosttest.c, HOSTTEST).
+ * wait has a limit. The same file runs on a PC against a pretend card (tools/hosttest.c, HOSTTEST), and in the Genesis-only
+ * X3 probe (../x3probe, MDONLY): there is no 32X there, so no RV and no COMM registers (0xA15100 is never touched); the
+ * words go through xs_comm[] in work RAM.
  *
  * Commands (COMM0; arguments in COMM2 / COMM8 / COMM12; answers in COMM2..COMM14, then COMM0 = 0):
  *   0x0Dpp INIT   the card started in SPI mode, pp = 1: waiting for the status' ready bit after every byte
@@ -50,9 +52,18 @@ typedef volatile uint8_t vu8;
 #define CFG_W(v) (*(vu16 *)0xA130E6 = (uint16_t)(v))
 #define STE_R()  (*(vu16 *)0xA130E4)
 #define VCNT_R() (*(vu8 *)0xC00008)
+#ifdef MDONLY
+uint16_t xs_comm[8];
+#define COMMW(o, v) (xs_comm[(o) >> 1] = (uint16_t)(v))
+#define COMMR(o) (xs_comm[(o) >> 1])
+#define RV(v)    ((void)0)
+#define CT0      0x8000                             /* CTRL0: P alone, no 32X here */
+#else
 #define COMMW(o, v) (*(vu16 *)(0xA15120 + (o)) = (uint16_t)(v))
 #define COMMR(o) (*(vu16 *)(0xA15120 + (o)))
 #define RV(v)    (*(vu8 *)0xA15107 = (v))
+#define CT0      0xC000                             /* CTRL0: P + X */
+#endif
 #endif
 #define COMML(o, v) do { uint32_t v_ = (v); COMMW(o, v_ >> 16); COMMW((o) + 2, v_); } while (0)
 
@@ -70,8 +81,13 @@ static uint8_t next_;
 static uint16_t frames;
 static uint8_t vlast;
 /* names and marks: bytes in work RAM, never string literals */
+#ifdef X3NAMES
+static uint8_t n_data[11] = { 'X','3','S','D','D','A','T','A','D','A','T' };
+static uint8_t n_fold[11] = { 'X','3','P','R','O','B','E',' ',' ',' ',' ' };
+#else
 static uint8_t n_data[11] = { 'X','5','S','D','D','A','T','A','B','I','N' };
 static uint8_t n_fold[11] = { 'X','5','P','R','O','B','E',' ',' ',' ',' ' };
+#endif
 static uint8_t z_mark[8]  = { 'D','E','E','P','S','T','O','R' };
 #define ZONE_SEC 4096u                              /* the zone starts after the 2 MB pattern: 2 x 64 sectors */
 
@@ -467,9 +483,9 @@ static void regs(int rv, uint16_t o)
 static vu8 *sv_on(int kind, uint16_t o, int w)
 {
     if (kind == 0) {
-        *(vu16 *)0xA130F0 = 0xC000;
+        *(vu16 *)0xA130F0 = CT0;
         *(vu16 *)0xA130F2 = 31;
-        if (w) *(vu16 *)0xA130F0 = 0xE000;
+        if (w) *(vu16 *)0xA130F0 = CT0 | 0x2000;
         return (vu8 *)(0x0C0001UL + ((uint32_t)o << 1));
     }
     *(vu8 *)0xA130F1 = w ? 1 : 3;
@@ -477,7 +493,7 @@ static vu8 *sv_on(int kind, uint16_t o, int w)
 }
 static void sv_off(int kind)
 {
-    if (kind == 0) { *(vu16 *)0xA130F0 = 0xC000; *(vu16 *)0xA130F2 = 1; }
+    if (kind == 0) { *(vu16 *)0xA130F0 = CT0; *(vu16 *)0xA130F2 = 1; }
     else *(vu8 *)0xA130F1 = 0;
 }
 static void save_rd(int kind, uint16_t o)
@@ -547,7 +563,7 @@ void sdx_dispatch(uint16_t c)
     else if (h == 0x16) which();
 #endif
     RV(0);
-#ifndef HOSTTEST
+#if !defined HOSTTEST && !defined MDONLY
     *(vu16 *)0xA15120 = 0;
 #endif
 }

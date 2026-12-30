@@ -4,12 +4,15 @@ medpro/probe/build/
 *.elf
 *.bin
 *.BIN
+*.DAT
 *.32x
 *.32X
 *.map
 xseries/x7probe/out/
 xseries/x7sd/out/
 xseries/x5probe/out/
+xseries/x3probe/out/
+xseries/x3probe/build/
 __pycache__/
 writeprobe/out/
 writeprobe/build/
