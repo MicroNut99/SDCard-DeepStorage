@@ -1,10 +1,11 @@
 # Mega EverDrive X series (X3, X5, X7): the sources, and what the probes measured
 
 **Measured on an X5 (29 Dec 2026, [x5probe/](x5probe/README.md)):** the X7's registers, 7 MB of memory, and the sdcard at
-**829 KB/s** with every word right, **and written** (CMD24).
+**829 KB/s** with every word right, **and written** (CMD24). With the X7's test the same day ([../writeprobe/](../writeprobe/README.md)): read at
+**932 KB/s**, written at 196 KB/s (a sector at a time) to 694 KB/s (one command for many), every byte right.
 
 **Measured on an X7 (29 Dec 2026, [../writeprobe/](../writeprobe/README.md), run 5E20):** the sdcard read at **939 KB/s** and written at
-254 KB/s (a sector at a time) to 618 KB/s (one command for many), every byte right; **14 MB of memory**, banks 8-27 written by
+254-275 KB/s (a sector at a time) to 594-639 KB/s (one command for many) over three runs, every byte right; **14 MB of memory**, banks 8-27 written by
 the 68000 and read right by all three CPUs; an SH2 that reads the cart while RV = 1 gets wrong words, as on the X5.
 
 **Measured on an X7 (22 Dec 2026):** the mapper ([x7probe/](x7probe/README.md)) and **the SD card, read by a 32X game at
@@ -40,8 +41,9 @@ card is; `0xA130E0` is.
 - **With a Sega CD attached for its sound only**, nothing may ask its CPU to read a file: with no disc in the drive that
   command never comes back. Read the sound from the SD card into Word RAM and have the Sub-CPU copy it from there (ares,
   an empty tray; not yet on a console).
-- The X7's own save area (bank 31) was lost at a power-off (x7probe, run 7A08; no reset to the menu before it on record):
-  the section below says how to save. A file on the card written by the game itself is the sure way.
+- The X7's own save area (bank 31) was lost each time the console was switched off (x7probe run 7A08; writeprobe, 29 Dec 2026: its
+  marks gone, **while the count the game wrote into its file on the sdcard went on from 1 to 2**). A file on the card written by
+  the game itself is the sure way; the section below is for games that do not.
 
 ## Saving a game on the X series: the reset button on the cart, before the power goes off
 
@@ -70,9 +72,8 @@ done, and none of this is needed.
 
 ## Still open
 
-- The X7's bank 31 with the reset button and the menu before the power goes off: writeprobe's first run (29 Dec 2026) left its
-  marks there, the second run will say.
-- The write speed of an X5 with the same test as the X7 ([../writeprobe](../writeprobe/README.md)).
+- The X7's bank 31 with the reset button and the menu before the power goes off. Lost at every restart seen so far (run 7A08, and
+  twice with writeprobe, 29 Dec 2026), and no video shows the menu before the picture went away.
 - The X3: nothing measured. By a dealer's table it has the X5's FPGA (a Lattice iCE40) and memory, but its save RAM is shared
   with the ROM's memory.
 - More than one X7 and more than one SDHC card.

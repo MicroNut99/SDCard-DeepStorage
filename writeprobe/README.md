@@ -14,8 +14,10 @@ Two ROMs, one for the Mega EverDrive X7 / X5 and one for the PRO.
 | The card's own time a sector | 1.13 ms with a command each, 0.20 ms with one for all |
 | **A save** | 512 bytes 6.2 ms; **8 KB 32.9 ms**, with one command 17.1 ms |
 | **Memory** | banks 8-27 right for all three CPUs, the ROM untouched: **14 MB** |
-| Bank 31, first run | `FF`, marks written; a second run will tell whether they last |
+| **The file's count and bank 31, over a restart** | two more runs in one video (`x7`): the count in the file went on, `1 -> 2`; **bank 31 had lost its marks in all three places**. The picture went away and came back with the cart's start-up, no menu before it |
 | An SH2 on the cart while the 68000 has RV = 1 | 401,731 wrong words of 622,592: keep it off, as on the X5 and the PRO |
+
+Three runs in all: 939 KB/s each time; writes 254, 275, 265 and 618, 594, 639 KB/s; 8 KB in 32.9, 31.9, 33.0 ms and 17.1, 17.4, 17.6.
 
 ## Measured on a PRO (29 Dec 2026, the owner's video of 18:12, run 5E21; the stock core)
 
@@ -29,7 +31,24 @@ Two ROMs, one for the Mega EverDrive X7 / X5 and one for the PRO.
 | **A new file made by the game** | 512 KB: 6 ms to make it, 404 to write, 9 to close; 64 KB more at its end 135 ms, its size and data right |
 | A new folder, a file in it | made; the file right |
 
-**Not run yet:** the X5.
+A second run (the video `pro`, 18:28): 352 KB/s read and 447 KB/s written through the FIFO, 8 KB in 32 ms, ten in a row 24 to 31 ms, the
+MCU's 2 MB in 1,567 ms (1,306 KB/s), the folder there already (`08`), all right.
+
+## Measured on an X5 (29 Dec 2026, the owner's video `x5`, run 5E20; its sdcard: `GB1QT`, maker 1B, 29.5 GB, SDHC)
+
+| | |
+|---|---|
+| **Read, 16 moves in a row** | **932 KB/s**, right; straight into the cart's memory 914 KB/s, right |
+| Read, the loop of `../xseries/x7sd` / a byte at a time | 217 / 176 KB/s, right |
+| **Write, a command for each sector** | **196 KB/s** with 16 moves in a row, 73 a byte at a time, 74 in the 16-bit mode with the ready bit waited for; all right |
+| **Write, one command for all** | **694 KB/s**, 130, 110; all right |
+| The slowest sector | 2.5 to 30.1 ms with a command each, 1.0 to 4.8 ms with one for all |
+| The card's own time a sector | 1.72 ms with a command each, 0.10 ms with one for all |
+| **A save** | 512 bytes 30.4 ms (the card took its time: one try); **8 KB 40.8 ms**, with one command 12.3 ms |
+| **Memory** | banks 8-13 right for all three CPUs, the ROM untouched: 7 MB |
+| An SH2 on the cart while the 68000 has RV = 1 | 404,786 wrong words of 622,592 |
+
+`../xseries/x5probe` gave 829 KB/s on this cart: its loop does more around the same 16 moves.
 
 | Sdcard folder | Start | Cart |
 |---|---|---|

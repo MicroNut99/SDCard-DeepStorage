@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="862" viewBox="0 0 880 862" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="840" viewBox="0 0 880 840" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <title>sdcard read and write times by cart</title>
-<desc>Bar chart. DOOM, all of DOOM.WAD, 3.8 MB: CD-ROM, 1x 26 s, X7 4.2 s, X5 4.7 s, PRO 0.8 s. Tomb Raider, a big level (Natla's Mines), 1.9 MB: CD-ROM, 1x 13 s, X7 2.1 s, X5 2.4 s, PRO 0.4 s. Diablo, DevilutionX: a dungeon level (level 9), 1.6 MB: CD-ROM, 1x 11 s, X7 1.7 s, X5 2.0 s, PRO 0.3 s. Tomb Raider, the first level (Caves), 1.5 MB: CD-ROM, 1x 10 s, X7 1.6 s, X5 1.8 s, PRO 0.3 s.</desc>
-<rect width="880" height="862" rx="8" fill="#ffffff"/>
+<desc>Bar chart. DOOM, all of DOOM.WAD, 3.8 MB: CD-ROM, 1x 26 s, X7 4.2 s, X5 4.2 s, PRO 0.8 s. Tomb Raider, a big level (Natla's Mines), 1.9 MB: CD-ROM, 1x 13 s, X7 2.1 s, X5 2.1 s, PRO 0.4 s. Diablo, DevilutionX: a dungeon level (level 9), 1.6 MB: CD-ROM, 1x 11 s, X7 1.7 s, X5 1.7 s, PRO 0.3 s. Tomb Raider, the first level (Caves), 1.5 MB: CD-ROM, 1x 10 s, X7 1.6 s, X5 1.6 s, PRO 0.3 s.</desc>
+<rect width="880" height="840" rx="8" fill="#ffffff"/>
 <text x="24.0" y="34.0" font-size="20" font-weight="600" text-anchor="start" fill="#191919">How long the game waits for the sdcard</text>
 <text x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Seconds to read a file. Shorter is better.</text>
 <line x1="132.0" y1="107.0" x2="132.0" y2="203.0" stroke="#e4e4e4" stroke-width="1"/>
@@ -41,9 +41,9 @@
 <text x="122.0" y="147.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X7</text>
 <path d="M132.0 134.0h91.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-91.7z" fill="#00b894"/>
 <text x="235.7" y="147.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">4.2 s</text>
-<text x="122.0" y="171.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5 *</text>
-<path d="M132.0 158.0h104.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-104.4z" fill="#f47230"/>
-<text x="248.4" y="171.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">4.7 s</text>
+<text x="122.0" y="171.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5</text>
+<path d="M132.0 158.0h92.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-92.4z" fill="#f47230"/>
+<text x="236.4" y="171.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">4.2 s</text>
 <text x="122.0" y="195.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">PRO</text>
 <path d="M132.0 182.0h13.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-13.7z" fill="#257de0"/>
 <text x="157.7" y="195.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">0.8 s</text>
@@ -54,9 +54,9 @@
 <text x="122.0" y="285.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X7</text>
 <path d="M132.0 272.0h44.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-44.1z" fill="#00b894"/>
 <text x="188.1" y="285.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2.1 s</text>
-<text x="122.0" y="309.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5 *</text>
-<path d="M132.0 296.0h50.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-50.5z" fill="#f47230"/>
-<text x="194.5" y="309.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2.4 s</text>
+<text x="122.0" y="309.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5</text>
+<path d="M132.0 296.0h44.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-44.5z" fill="#f47230"/>
+<text x="188.5" y="309.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2.1 s</text>
 <text x="122.0" y="333.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">PRO</text>
 <path d="M132.0 320.0h4.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-4.9z" fill="#257de0"/>
 <text x="148.9" y="333.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">0.4 s</text>
@@ -67,9 +67,9 @@
 <text x="122.0" y="423.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X7</text>
 <path d="M132.0 410.0h35.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-35.4z" fill="#00b894"/>
 <text x="179.4" y="423.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1.7 s</text>
-<text x="122.0" y="447.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5 *</text>
-<path d="M132.0 434.0h40.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-40.6z" fill="#f47230"/>
-<text x="184.6" y="447.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2.0 s</text>
+<text x="122.0" y="447.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5</text>
+<path d="M132.0 434.0h35.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-35.7z" fill="#f47230"/>
+<text x="179.7" y="447.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1.7 s</text>
 <text x="122.0" y="471.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">PRO</text>
 <path d="M132.0 458.0h3.6a3.6 3.6 0 0 1 3.6 3.6v10.7a3.6 3.6 0 0 1 -3.6 3.6h-3.6z" fill="#257de0"/>
 <text x="147.3" y="471.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">0.3 s</text>
@@ -80,25 +80,24 @@
 <text x="122.0" y="561.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X7</text>
 <path d="M132.0 548.0h32.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-32.6z" fill="#00b894"/>
 <text x="176.6" y="561.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1.6 s</text>
-<text x="122.0" y="585.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5 *</text>
-<path d="M132.0 572.0h37.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-37.5z" fill="#f47230"/>
-<text x="181.5" y="585.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1.8 s</text>
+<text x="122.0" y="585.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5</text>
+<path d="M132.0 572.0h32.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-32.9z" fill="#f47230"/>
+<text x="176.9" y="585.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1.6 s</text>
 <text x="122.0" y="609.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">PRO</text>
 <path d="M132.0 596.0h3.4a3.4 3.4 0 0 1 3.4 3.4v11.2a3.4 3.4 0 0 1 -3.4 3.4h-3.4z" fill="#257de0"/>
 <text x="146.8" y="609.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">0.3 s</text>
-<text x="24.0" y="662.0" font-size="12" font-weight="400" text-anchor="start" fill="#666666">* The X5 was timed with an older test, slower than the X7's, above all at writing. The same test on the X5 is still to come.</text>
-<text x="24.0" y="708.0" font-size="20" font-weight="600" text-anchor="start" fill="#191919">And to write a save</text>
-<text x="24.0" y="730.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Milliseconds to write Tomb Raider's 4 KB save into its file. Another scale than above: 1,000 ms = 1 s.</text>
-<line x1="132" y1="744.0" x2="132" y2="844.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="122.0" y="761.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">CD-ROM, 1x</text>
-<text x="140.0" y="761.5" font-size="13" font-weight="400" text-anchor="start" fill="#666666">cannot be written</text>
-<text x="122.0" y="785.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X7</text>
-<path d="M132.0 772.0h77.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-77.0z" fill="#00b894"/>
-<text x="221.0" y="785.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">16 ms</text>
-<text x="122.0" y="809.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5 *</text>
-<path d="M132.0 796.0h549.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-549.8z" fill="#f47230"/>
-<text x="693.8" y="809.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">113 ms</text>
-<text x="122.0" y="833.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">PRO</text>
-<path d="M132.0 820.0h82.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-82.2z" fill="#257de0"/>
-<text x="226.2" y="833.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">18 ms</text>
+<text x="24.0" y="686.0" font-size="20" font-weight="600" text-anchor="start" fill="#191919">And to write a save</text>
+<text x="24.0" y="708.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Milliseconds to write Tomb Raider's 4 KB save into its file. Much shorter than the times above: 1,000 ms = 1 s.</text>
+<line x1="132" y1="722.0" x2="132" y2="822.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="122.0" y="739.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">CD-ROM, 1x</text>
+<text x="140.0" y="739.5" font-size="13" font-weight="400" text-anchor="start" fill="#666666">cannot be written</text>
+<text x="122.0" y="763.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X7</text>
+<path d="M132.0 750.0h413.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-413.3z" fill="#00b894"/>
+<text x="557.3" y="763.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">16 ms</text>
+<text x="122.0" y="787.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">X5</text>
+<path d="M132.0 774.0h518.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-518.2z" fill="#f47230"/>
+<text x="662.2" y="787.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">20 ms</text>
+<text x="122.0" y="811.5" font-size="13" font-weight="400" text-anchor="end" fill="#191919">PRO</text>
+<path d="M132.0 798.0h501.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-501.6z" fill="#257de0"/>
+<text x="645.6" y="811.5" font-size="13" font-weight="600" text-anchor="start" fill="#191919">20 ms</text>
 </svg>

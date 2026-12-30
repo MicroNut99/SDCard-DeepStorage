@@ -7,7 +7,7 @@ divided by that speed, or multiplied from the measured write, so it is a sum and
 READ = [                       # cart, KB/s (KB = 1,024 bytes), where it was measured
     ("CD-ROM, 1x", 150, "the CD-ROM standard"),
     ("X7", 939, "writeprobe, run 5E20"),
-    ("X5", 829, "xseries/x5probe, run 5E05"),
+    ("X5", 932, "writeprobe, run 5E20"),
     ("PRO", 5070, "medpro, the bulk copy into the cart's memory"),
 ]
 GAMES = [                      # game, what is read, bytes
@@ -16,13 +16,14 @@ GAMES = [                      # game, what is read, bytes
     ("Diablo", "DevilutionX: a dungeon level (level 9), 1.6 MB", 1657116),
     ("Tomb Raider", "the first level (Caves), 1.5 MB", 1539784),
 ]
-W8_X7 = 32.9                   # ms for 8 KB written, 16 sectors one by one: writeprobe, run 5E20
-W8_PRO = (5, 19, 3)            # ms to open the file, write 8 KB, close it, 16 moves in a row: writeprobe, run 5E21
-W16 = (450, 533)               # ms for 16 KB written, 32 sectors one by one: xseries/x5probe, run 5E05, three runs
+avg = lambda *v: sum(v) / len(v)
+W8_X7 = avg(32.9, 31.9, 33.0)  # ms for 8 KB written, 16 sectors one by one: writeprobe, run 5E20, three runs on the X7
+W8_X5 = 40.8                   # the same on the X5, one run (another make of sdcard)
+W8_PRO = (avg(5, 6), avg(19, 20), avg(3, 6))   # to open the file, write 8 KB, close it: writeprobe, run 5E21, two runs
 SAVE_KB = 4                    # what Tomb Raider writes for a save
 WRITE = [("CD-ROM, 1x", None, "cannot be written"),
          ("X7", W8_X7 * SAVE_KB / 8, None),
-         ("X5", W16[0] * SAVE_KB / 16, " *"),
+         ("X5", W8_X5 * SAVE_KB / 8, None),
          ("PRO", W8_PRO[0] + W8_PRO[1] * SAVE_KB / 8 + W8_PRO[2], None)]
 
 THEME = {
@@ -68,7 +69,7 @@ def make(mode):
             o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1"/>' % (x, y - 3, x, y + len(READ) * STEP - 3, c["grid"]))
         for name, kbs, _ in READ:
             t = size / 1024 / kbs
-            body.append(text(X0 - 10, y + 13.5, name + (" *" if name == "X5" else ""), c["ink"], 13, 400, "end"))
+            body.append(text(X0 - 10, y + 13.5, name, c["ink"], 13, 400, "end"))
             body.append(bar(X0, y, max(3, t / smax * PX), BAR, color[name]))
             body.append(text(X0 + max(3, t / smax * PX) + 8, y + 13.5, secs(t), c["ink"], 13, 600))
             y += STEP
@@ -78,15 +79,13 @@ def make(mode):
         x = X0 + s / smax * PX
         o.append(text(x, y + 10, "%d s" % s, c["ink2"], 12, 400, "middle"))
     o += body
-    y += 34
-    o.append(text(24, y, "* The X5 was timed with an older test, slower than the X7's, above all at writing. The same test on the X5 is still to come.", c["ink2"], 12))
-    y += 46
+    y += 58
     o.append(text(24, y, "And to write a save", c["ink"], 20, 600))
     y += 22
-    o.append(text(24, y, "Milliseconds to write Tomb Raider's 4 KB save into its file. Another scale than above: 1,000 ms = 1 s.", c["ink2"], 13))
+    o.append(text(24, y, "Milliseconds to write Tomb Raider's 4 KB save into its file. Much shorter than the times above: 1,000 ms = 1 s.", c["ink2"], 13))
     y += 18
     wtop = y
-    wmax = 130.0
+    wmax = 25.0
     body = []
     for name, ms, note in WRITE:
         body.append(text(X0 - 10, y + 13.5, name + (note if ms is not None and note else ""), c["ink"], 13, 400, "end"))

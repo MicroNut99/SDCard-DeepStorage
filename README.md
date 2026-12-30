@@ -4,7 +4,7 @@
 game runs, instead of from a CD drive or a ROM that has to hold everything. Sega Genesis / Mega Drive and 32X.
 
 **Proven on the console: the Mega EverDrive PRO (reading, writing, making files and folders), the Mega EverDrive X5**
-(reading at 829 KB/s, writing) **and the Mega EverDrive X7** (reading at 939 KB/s, writing).
+(reading at 932 KB/s, writing) **and the Mega EverDrive X7** (reading at 939 KB/s, writing).
 **Tested and ruled out: the EverDrive-MD V3 clone** - its games cannot reach the sdcard. The X3 is expected to be as the X5
 (nobody here has one), and other third-party carts are next; until their probe has run on a console, nothing here applies
 to them.
@@ -18,10 +18,10 @@ the data right every time, and without stopping the game for longer than a CD re
 
 | Cart | Game-side file access | Bulk (sdcard -> cart memory) | Into the CPU's RAM | Status |
 |---|---|---|---|---|
-| **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **350 KB/s** (FIFO, 512 B a command, 16 moves in a row), 154-157 with a plain loop; **writes 421-467 KB/s** the same way, **1,261 KB/s** from the cart's memory | **proven on the console**, 16-29 Dec 2026: [medpro/](medpro/README.md), [writeprobe/](writeprobe/README.md) |
+| **Mega EverDrive PRO** | yes: krikzz's MCU registers at `0xA130D0` | **~5,070 KB/s** (7 MB in 1.40 s) | **350-352 KB/s** (FIFO, 512 B a command, 16 moves in a row), 154-157 with a plain loop; **writes 400-467 KB/s** the same way, **1,261-1,306 KB/s** from the cart's memory | **proven on the console**, 16-29 Dec 2026: [medpro/](medpro/README.md), [writeprobe/](writeprobe/README.md) |
 | **Mega EverDrive X7** | yes: the sdcard itself by SPI at `0xA130E0-E6` (no MCU: the game does SD + FAT32) | none (no MCU); the 68000 can write the PSRAM itself, 14 MB of it | **939 KB/s** (16-bit auto-read, 16 moves in a row), 218 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 254 KB/s** a sector at a time, **618 KB/s** with one command for many | **proven on the console**, 22 and 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x7sd/](xseries/x7sd/README.md); the mapper: [xseries/x7probe/](xseries/x7probe/README.md) |
 | **EverDrive-MD V3 clone** (third-party, Chinese) | **no**: only the cart's own menu can read the sdcard; access is cut off when a game starts | none | none in a game (187 KB/s in the menu only) | **cannot be used for deep storage** (Genesis / 32X games), tested on the console, 23 Dec 2026: [edmdv3/](edmdv3/README.md). SSF mode (ROMs over 4 MB) not tested |
-| **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **829 KB/s** (16-bit auto-read, 16 moves in a row), 189 KB/s with the X7 test's loop, 97 KB/s a byte at a time; **writing a sector works** | **proven on the console**, 29 Dec 2026: [xseries/x5probe/](xseries/x5probe/README.md) |
+| **Mega EverDrive X5** | yes: as the X7, the same registers | none (no MCU); the 68000 can write the PSRAM itself, 7 MB of it; saves kept in the cart too | **932 KB/s** (16-bit auto-read, 16 moves in a row), 217 KB/s with a slower loop, 176 KB/s a byte at a time; **writes 196 KB/s** a sector at a time, **694 KB/s** with one command for many | **proven on the console**, 29 Dec 2026: [writeprobe/](writeprobe/README.md), [xseries/x5probe/](xseries/x5probe/README.md) |
 | Mega EverDrive X3 | expected as the X5 (the same FPGA, by a dealer's table) | - | - | **not run**: the X5's probe is made for it too |
 | other third-party carts | most expose none | - | - | probe each one |
 
@@ -40,28 +40,28 @@ it](xseries/README.md#saving-a-game-on-the-x-series-the-reset-button-on-the-cart
 
 | The game reads | CD-ROM, 1x | X7 | X5 | PRO |
 |---|---|---|---|---|
-| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 4.2 s | 4.7 s | **0.8 s** |
-| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 2.1 s | 2.4 s | **0.4 s** |
-| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 1.7 s | 2.0 s | **0.3 s** |
-| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 1.6 s | 1.8 s | **0.3 s** |
-| *read speed* | *150 KB/s* | *939 KB/s* | *829 KB/s* | *5,070 KB/s* |
+| **DOOM**: all of DOOM.WAD, 3.8 MB | 26 s | 4.2 s | 4.2 s | **0.8 s** |
+| **Tomb Raider**: a big level (Natla's Mines), 1.9 MB | 13 s | 2.1 s | 2.1 s | **0.4 s** |
+| **Diablo** (DevilutionX): a dungeon level (level 9), 1.6 MB | 11 s | 1.7 s | 1.7 s | **0.3 s** |
+| **Tomb Raider**: the first level (Caves), 1.5 MB | 10 s | 1.6 s | 1.6 s | **0.3 s** |
+| *read speed* | *150 KB/s* | *939 KB/s* | *932 KB/s* | *5,070 KB/s* |
 
 | The game writes | CD-ROM | X7 | X5 | PRO |
 |---|---|---|---|---|
-| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | 113-133 ms, an older test | **18 ms** |
-| A save of 8 KB, measured | cannot | 33 ms, 17 with one command | not timed | 24-30 ms, ten saves |
-| *write speed, small pieces* | - | *254 KB/s* | *30-36 KB/s* | *421 KB/s* |
-| *write speed, one command for all* | - | *618 KB/s* | *not tried* | *1,261 KB/s, from the cart's memory* |
+| **Tomb Raider**: a save, 4 KB | cannot | **16 ms** | **20 ms** | **20 ms** |
+| A save of 8 KB, measured | cannot | 32-33 ms; 17 with one command | 41 ms; 12 with one command | 24-32 ms |
+| *write speed, small pieces* | - | *254-275 KB/s* | *196 KB/s* | *400-421 KB/s* |
+| *write speed, one command for all* | - | *594-639 KB/s* | *694 KB/s* | *1,261-1,306 KB/s, from the cart's memory* |
 
 - The speeds were read off a console's screen. **The times are worked out from them** (the file's size divided by the speed);
   a game's own loading adds its unpacking to that, and a CD drive its seeking.
 - **Diablo runs on the PRO only**: that port draws with the PRO's FPGA. The other bars are what reading its file would take there.
-- **The X7 and the X5 were timed with different tests.** The X7's is the newer one ([writeprobe/](writeprobe/README.md)) and wastes
-  less time around the reading and writing; the X5's figures will change when the same test has run on it.
+- **The X7 and the X5 are the same speed** for a game. What differs in the writing is as likely the sdcard as the cart: each had
+  its own (the X7 a SanDisk, the X5 a Samsung, by the cards' maker numbers), and a card now and then takes 10 to 30 ms for one sector.
 - **The PRO's 5,070 KB/s is into the cart's memory**, where levels go. Straight into the console's own RAM it does 350 KB/s, and
-  there the X7's 939 KB/s and the X5's 829 are faster.
-- **The PRO's save** is the file opened (5 ms), written and closed (3 ms). The X7 and X5 know where the file is on the card and
-  write at once.
+  there the X7 and the X5 are faster.
+- **The PRO's save** is the file opened (5-6 ms), written and closed (3-6 ms). The X7 and X5 know where the file is on the card
+  and write at once.
 - The chart is made by [`charts/make_speed_chart.py`](charts/make_speed_chart.py): a new measurement goes in there.
 
 ## What the Pro gives a game
@@ -121,7 +121,7 @@ branch `sdcard` (`OpenLaraCD32X/SD.md`).
 |---|---|
 | [`medpro/`](medpro/README.md) | the Mega EverDrive PRO: the protocol, every measurement, the rules, a custom FPGA core's side |
 | [`xseries/`](xseries/README.md) | the Mega EverDrive X series: the registers and rules, the X7's two probes, the X5's probe, a driver, how to save |
-| [`writeprobe/`](writeprobe/README.md) | the write speed tests: one ROM for the X7 and X5, one for the PRO; run on an X7 and a PRO |
+| [`writeprobe/`](writeprobe/README.md) | the write speed tests: one ROM for the X7 and X5, one for the PRO; run on all three |
 | [`edmdv3/`](edmdv3/README.md) | EverDrive-MD V3 and clones: 187 KB/s in the menu mode, **no sdcard in the Genesis / 32X game mode** (console, a clone) |
 | [`doom32xsd/`](doom32xsd/README.md) | **a whole game on it**: DOOM32X_SDFX - the SD access code it uses on the PRO and the X7, and its FPGA sound core for the PRO (`mega-pro.rbf`: kit 6, music streamed from the sdcard in stereo at 44,100 Hz, and the smaller kit 3; with its source and how to use it in another game) |
 | [`rbf/`](rbf/README.md) | **the built sound cores for the PRO**: `kit7/mega-pro.rbf` (stereo 44,100 Hz music at 8 bits a sample, streamed from the sdcard), `kit6/mega-pro.rbf` (the same at 4 bits) and `kit3/mega-pro.rbf` (the smallest) |
